@@ -9,6 +9,17 @@ Data releases follow the CLEER version (e.g. CLEER-Text-0926) with quarterly upd
 features may be updated between data releases.
 
 ### Unreleased · Dashboard update
+- **How to read these numbers** replaces "How to interpret this dashboard". It is shorter and follows the
+  selected metric: how to read a range, what the model comparison holds constant, the assumptions in the
+  current view (each with a Change button), the current release, and links to how CLEER works and the
+  metric's report. Testing statistics now live on the CLEER page only. Workload sources moved into the
+  session size info.
+- **Header:** the title is now top left with a smaller logo top right. The header's report links are
+  gone; each metric's report is linked from "How to read these numbers".
+- **Layout:** "How to read these numbers" is a toggle beside the unit line and opens in place, so it no
+  longer takes a row. Models, Chart and Compare are tabs above the results. The scenario card is tighter.
+  The CLEER Factors banner carries a "Licensed" label, matching the CLEER page.
+- **Energy by batch size** is labelled in Wh in every metric; it showed the carbon unit before.
 - **Ranges.** The model list shows the estimate only; the shaded band still shows the range. An
   expanded model shows the estimate and the range's ends above the proxy chart. Compare says
   **Ranges overlap** when two models can't be told apart. "Central estimate" is now "estimate".
