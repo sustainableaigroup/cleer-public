@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>CLEER Dashboard | AI Inference Energy+CO2e</title>
+<title>CLEER Dashboard | AI Inference Energy, CO2e and Water</title>
 <link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="icon" type="image/svg+xml" href="/SAIGFavicon.svg">
 <style>
@@ -304,6 +304,10 @@
     padding-top:11px; border-top:1px solid var(--line);}
   .bd-tot .bl{font-family:var(--inter); font-weight:600; font-size:13px; color:var(--ocean);}
   .bd-tot .bv{font-family:var(--mono); font-size:15px; color:var(--ocean); font-variant-numeric:tabular-nums;}
+  .bd-sc{display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-top:7px;}
+  .bd-sc .bl{font-family:var(--inter); font-weight:500; font-size:12.5px; color:var(--muted);}
+  .bd-sc .bv{font-family:var(--mono); font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .bd-scn{font-family:var(--sans); font-size:11px; line-height:1.55; color:var(--muted); margin:4px 0 0;}
   .scen{font-family:var(--sans); font-size:11px; line-height:1.55; color:var(--muted); margin-top:10px;
     background:var(--cream); border-left:2px solid var(--line-2); padding:9px 12px; border-radius:0 8px 8px 0;}
   .scen b{color:var(--ocean); font-weight:600;}
@@ -531,7 +535,8 @@
   .asm-btn .asm-v{font-weight:500; color:var(--accent); font-variant-numeric:tabular-nums;}
   .asm-btn .asm-u{color:var(--muted); font-size:11px;}
   .asm-btn .asm-k,.asm-btn .asm-v,.asm-btn .asm-u{white-space:nowrap;}
-  @media (max-width:520px){ .mtog button{padding:9px 12px;}
+  @media (max-width:520px){ body.m-water .asm-btn .asm-k{display:none;} .asm-btn .asm-u{overflow:hidden; text-overflow:ellipsis; min-width:0;}
+    .mtog button{padding:9px 12px;}
     .views{margin-left:0; width:100%; gap:26px;} }
   .asm-btn .asm-dot{width:7px; height:7px; border-radius:50%; background:var(--accent-2); flex:none;}
   .asm-btn .asm-dot.def{background:transparent; box-shadow:0 0 0 1px var(--line-2) inset;}
@@ -561,6 +566,9 @@
   .asm-presets .chip{font-size:11.5px; padding:5px 10px;}
   .asm-presets .chip small{color:var(--faint); margin-left:5px;}
   .asm-presets .chip[aria-pressed="true"] small{color:var(--accent);}
+  .asm-gl{font-family:var(--mono); font-size:9.5px; letter-spacing:1.3px; text-transform:uppercase; color:var(--faint); margin:12px 0 0;}
+  .asm-gl + .asm-presets{margin-top:7px;}
+  .asm-note a{color:var(--accent);}
   .asm-note{font-size:11.5px; color:var(--muted); line-height:1.5; border-top:1px solid var(--mist); padding-top:11px;}
   .asm-note b{color:var(--ink); font-weight:500;}
   .asm-foot{display:flex; justify-content:space-between; align-items:center; margin-top:11px;}
@@ -590,7 +598,7 @@
     <div class="mtog" id="mtog" role="group" aria-label="Metric">
       <button data-metric="energy" aria-pressed="true"><span class="md" style="background:#DD784F"></span>Energy</button>
       <button data-metric="carbon" aria-pressed="false"><span class="md" style="background:#242424"></span>Carbon</button>
-      <button disabled aria-disabled="true"><span class="md" style="background:#55BAC0"></span>Water<span class="soon">soon</span></button>
+      <button data-metric="water" aria-pressed="false"><span class="md" style="background:#55BAC0"></span>Water</button>
     </div>
     <span class="munit" id="munit"></span>
     <button class="gd-btn" id="gdBtn" type="button" aria-expanded="false" aria-controls="guide"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>How to read these numbers</button>
@@ -692,7 +700,7 @@
   </div>
 
   <p class="lic">
-    Data <span id="dataVersions">CLEER-Text-0926 and CAIEC-0926</span>, updated <span id="dataUpdated">29 Sept 2026</span>. Dashboard updated <span id="lastUpdated">Loading…</span>. <a href="https://www.sustainableaigroup.com/cleerlaunch#acknowledgements" target="_blank" rel="noopener noreferrer">Acknowledgements</a> <a class="gh" href="https://github.com/sustainableaigroup/cleer-public" target="_blank" rel="noopener noreferrer" aria-label="CLEER data and code on GitHub" title="Data and code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><br>
+    Data <span id="dataVersions">CLEER-Text-0926, CAIEC-0926 and CAIWC-1226</span>, updated <span id="dataUpdated">29 Sept 2026</span>. Dashboard updated <span id="lastUpdated">Loading…</span>. <a href="https://www.sustainableaigroup.com/cleerlaunch#acknowledgements" target="_blank" rel="noopener noreferrer">Acknowledgements</a> <a class="gh" href="https://github.com/sustainableaigroup/cleer-public" target="_blank" rel="noopener noreferrer" aria-label="CLEER data and code on GitHub" title="Data and code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><br>
     Licenses: documentation <a href="https://github.com/sustainableaigroup/CLEER-Tech-Report/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, data <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/data/LICENSE" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>, code <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>.<br>
     Figures may be reused with attribution for non-commercial purposes. Use of this dashboard is subject to our <a href="https://sustainableaigroup.com/cleer_tos" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
   </p>
@@ -793,7 +801,7 @@ function normalisePayload(payload){
     };
   });
   return {batches:payload.batchSizes,workloads,models,generatedAt:payload.generatedAt,dataUpdated:payload.dataUpdated||null,
-    methodology:payload.methodology||{}, uncertainty:payload.uncertainty||null};
+    methodology:payload.methodology||{}, uncertainty:payload.uncertainty||null, water:payload.water||null};
 }
 
 function setDataControlsDisabled(disabled){
@@ -839,6 +847,7 @@ async function loadData(){
       document.querySelectorAll(".dratio").forEach(el=>el.textContent=String(common));
     }
     MODELS=ALL;
+    setWaterFactors(DB.water);
     detectDefaults();
     if(!MODELS.length||!WL["chat.typical"]||!WL["agentic.typical"]){
       throw new Error("Required model or workload data is missing");
@@ -848,7 +857,7 @@ async function loadData(){
     const dataUpd=document.getElementById("dataUpdated");
     if(dataUpd&&DB.dataUpdated) dataUpd.textContent=formatShortDate(DB.dataUpdated);
     const meth=DB.methodology||{};
-    $("#dataVersions").textContent=[meth.engine||"CLEER-Text-0926",meth.accounting||"CAIEC-0926",meth.water].filter(Boolean).reduce((t,v,i,a)=>t+(i?(i===a.length-1?" and ":", "):"")+v,"");
+    $("#dataVersions").textContent=[meth.engine||"CLEER-Text-0926",meth.accounting||"CAIEC-0926",meth.water||WATER.version].filter(Boolean).reduce((t,v,i,a)=>t+(i?(i===a.length-1?" and ":", "):"")+v,"");
     if(DB.uncertainty){
       if(DB.uncertainty.range_label) RANGE_LABEL=DB.uncertainty.range_label;
       if(DB.uncertainty.description) RANGE_NOTE=DB.uncertainty.description;
@@ -886,14 +895,19 @@ const METRICS={
     defLabel:"Behind-the-meter gas", defChip:"BTM gas",
     parts:[["Operational electricity","electric intensity"],["Embodied hardware","chip & server manufacturing"],
            ["Data center construction","building & plant"]],
-    pal:["#242424","#5C5C5C","#A8A8A8"]}
+    pal:["#242424","#5C5C5C","#A8A8A8"]},
+  water:{word:"water",unit:"mL",unitTxt:"freshwater consumed per session",cls:"m-water",
+    key:"w",sd:"wsd",lo:"wlo",hi:"whi",comp:"wc",
+    parts:[["Making the chips","chip factories"],["Cooling the data center","on site"],
+           ["Generating the electricity","power plants"]],
+    pal:["#033845","#55BAC0","#2B6572"]}
 };
 const TIERS=["light","typical","heavy"];
 const state={metric:"energy",view:"list",uc:"agentic",tier:"typical",provider:"all",q:"",
   provs:[], sortKey:"value",sortDir:"desc",showClosed:true,showOpen:true,open:null,
   cmpMode:"models",cmpA:"Claude Haiku 4.5",cmpB:"Claude Opus 4.7",cmpW:"chat.typical",
   chX:"cost",chColour:"provider",chFront:true,chLog:true,
-  pue:1.45,ci:640,asmOpen:false,verb:false,dev:false};
+  pue:1.45,ci:640,wloc:"us",wcool:"us",asmOpen:false,verb:false,dev:false};
 const $=s=>document.querySelector(s), view=$("#view"), tip=$("#tip");
 const fmt=x=>x==null?"—":(x<0.01?x.toFixed(4):(x<1?x.toFixed(3):(x<10?x.toFixed(2):(x<1000?x.toFixed(1):Math.round(x)))));
 const money=x=>x==null?"—":(x<0.01?"$"+x.toFixed(5):(x<1?"$"+x.toFixed(4):"$"+x.toFixed(2)));
@@ -909,6 +923,13 @@ function fmtEquiv(value) {
 
 function equivalenceHTML(value) {
   if (value == null || !Number.isFinite(value)) return "";
+
+  if (state.metric === "water") {
+    return `<span class="requiv" aria-hidden="true">
+      <span class="requiv-main">≈ ${kitchen(value)} of water</span>
+      <span class="requiv-note">Estimate: 1 teaspoon = 5 mL, 1 cup = 240 mL</span>
+    </span>`;
+  }
 
   if (state.metric === "energy") {
     const seconds = value * 3600 / AIR_FRYER_WATTS;
@@ -926,7 +947,32 @@ function equivalenceHTML(value) {
     <span class="requiv-note">Estimate using the EPA factor of 393 gCO₂e per mile</span>
   </span>`;
 } 
+/* Water in kitchen units, as in the AI water explorer. */
+function kfrac(e){
+  const whole=Math.floor(e), f=e-whole;
+  const q=f<0.125?"":f<0.375?"¼":f<0.625?"½":f<0.875?"¾":"";
+  const n=f>=0.875?whole+1:whole;
+  return n===0?q:q?`${n}${q}`:`${n}`;
+}
+function kitchen(e){
+  if(e<=0) return "no water";
+  if(e<0.05) return "less than a drop";
+  if(e<1.25){const d=Math.round(e/0.05); return `${d} drop${d===1?"":"s"}`;}
+  if(e<15){const t=e/5;
+    if(t<0.375) return "a quarter of a teaspoon";
+    if(t<0.625) return "half a teaspoon";
+    if(t<0.875) return "three quarters of a teaspoon";
+    return `${kfrac(t)} teaspoon${t>=1.125?"s":""}`;}
+  if(e<60){const t=e/15; return `${kfrac(t)} tablespoon${t>=1.125?"s":""}`;}
+  if(e<1000){const t=e/240;
+    if(t<0.375) return "a quarter of a cup";
+    if(t<0.625) return "half a cup";
+    if(t<0.875) return "three quarters of a cup";
+    return `${kfrac(t)} cup${t>=1.125?"s":""}`;}
+  const l=e/1000; return `${l<3?l.toFixed(1):Math.round(l)} liters`;
+}
 const wkey=()=>state.uc+"."+state.tier;
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
 const M=()=>METRICS[state.metric];
 const byName=n=>MODELS.find(m=>m.name===n);
 const relNum=r=>{if(!r)return null; const[y,mo]=String(r).split("-").map(Number); return y+(mo-1)/12;};
@@ -945,8 +991,75 @@ function detectDefaults(){
   }
 }
 const isDefault=()=>Math.abs(state.pue-ASM.pue)<1e-9&&Math.abs(state.ci-ASM.ci)<1e-9;
-function scaled(r){
+/* ---------- water (Closed AI Water Calculation, CAIWC) ----------
+   Water is computed here from the published energy parts, so it works with any data release.
+   Chips      : accelerator energy × manufacturing water per kWh of chip energy (GPU or TPU)
+   Cooling    : IT energy (accelerator + host + idle) × WUE
+   Electricity: facility energy × water per kWh of electricity (Electricity Maps 2025, consumption-based)
+   Scarcity   : AWARE 2.0 factor for cooling and electricity; the embodied scarcity factor for chips.
+   Development and verbosity flow through because they change the energy parts. Ranges keep the
+   energy range's size relative to the estimate. The data's "water" block, when present, replaces
+   the defaults below (CAIWC-1226 data tables).                                                    */
+const WATER={version:"CAIWC-1226", wue:0.57, ewif:1.27, aware:11.3,
+  emb:{GPU:0.15,TPU:0.24}, embAware:{GPU:13.0,TPU:20.9},
+  report:"https://reports.sustainableaigroup.com/ai-water/1226",
+  explorer:"https://www.sustainableaigroup.com/water-explorer",
+  em:"https://app.electricitymaps.com/docs/reference/sustainability/water-intensity"};
+function setWaterFactors(w){
+  if(!w||typeof w!=="object") return;
+  const num=v=>typeof v==="number"&&Number.isFinite(v);
+  if(typeof w.version==="string") WATER.version=w.version;
+  if(num(w.wue_l_per_kwh_it)) WATER.wue=w.wue_l_per_kwh_it;
+  if(num(w.ewif_l_per_kwh)) WATER.ewif=w.ewif_l_per_kwh;
+  if(num(w.aware_cf_us)) WATER.aware=w.aware_cf_us;
+  for(const hw of ["GPU","TPU"]){
+    if(num(w.emb_l_per_kwh_accel?.[hw])) WATER.emb[hw]=w.emb_l_per_kwh_accel[hw];
+    if(num(w.emb_aware_l_eq_per_kwh_accel?.[hw])) WATER.embAware[hw]=w.emb_aware_l_eq_per_kwh_accel[hw];
+  }
+}
+/* Locations: Electricity Maps 2025 water per kWh of electricity consumed in each grid region, and
+   the state's AWARE 2.0 factor. The US average uses the CAIWC defaults. */
+const WLOC=[
+  {id:"us",l:"US average",g:"US"},
+  {id:"va",l:"Virginia",g:"PJM",ewif:1.09,cf:1.62},
+  {id:"tx",l:"Texas",g:"ERCOT",ewif:0.75,cf:13.56},
+  {id:"ia",l:"Iowa",g:"MISO",ewif:1.36,cf:3.41},
+  {id:"ca",l:"California",g:"CAISO",ewif:1.41,cf:34.42},
+  {id:"az",l:"Arizona",g:"Arizona Public Service",ewif:1.57,cf:99.45},
+  {id:"or",l:"Oregon",g:"PacifiCorp West",ewif:2.95,cf:3.91},
+  {id:"wa",l:"Washington",g:"Bonneville Power",ewif:3.83,cf:1.53}];
+/* Cooling: on-site water per kWh of IT energy. US average is the CAIWC default (LBNL, 2024);
+   the others are LBNL's modeled designs (2024 report, Fig. 4.4). PUE stays on its own control. */
+const WCOOL=[
+  {id:"us",l:"US average",s:"US-average cooling"},
+  {id:"towers",l:"Cooling towers",s:"cooling towers",wue:2.18},
+  {id:"spray",l:"Dry coolers, spray on hot days",s:"spray on hot days",wue:0.13},
+  {id:"none",l:"No water on site",s:"no water on site",wue:0}];
+const wLoc=()=>WLOC.find(x=>x.id===state.wloc)||WLOC[0];
+const wCool=()=>WCOOL.find(x=>x.id===state.wcool)||WCOOL[0];
+const wFactors=()=>{const L=wLoc(), C=wCool();
+  return {wue:C.wue??WATER.wue, ewif:L.ewif??WATER.ewif, cf:L.cf??WATER.aware};};
+const waterDefault=()=>state.wloc==="us"&&state.wcool==="us";
+function addWater(r,m){
+  if(!r||!r.ec||r.ec.some(v=>typeof v!=="number")) return r;
+  const hw=m&&m.serving==="TPU"?"TPU":"GPU", f=wFactors();
+  const [a,h,id,cl]=r.ec, it=a+h+id, fac=it+cl;
+  const wc=[a*WATER.emb[hw], it*f.wue, fac*f.ewif];     // Wh × L/kWh = mL
+  const w=wc[0]+wc[1]+wc[2];
+  const ws=a*WATER.embAware[hw]+(wc[1]+wc[2])*f.cf;
+  const k=v=>v==null||!(r.e>0)?null:w*v/r.e;
+  let devMult=r.devMult;
+  if(devMult){
+    const me=devMult.ec, base=r.ec.slice(0,3).map((v,i)=>me[i]?v/me[i]:v), kIT=it/(base[0]+base[1]+base[2]);
+    devMult={...devMult, wc:[me[0],kIT,kIT]};
+  }
+  return {...r, w, wsd:k(r.esd), wlo:k(r.elo), whi:k(r.ehi), wc, ws, devMult};
+}
+function scaled(r,m){
   if(!r) return r;
+  return addWater(scaleEC(r),m);
+}
+function scaleEC(r){
   if(isDefault()) return r;
   const it=r.ec[0]+r.ec[1]+r.ec[2], kE=state.pue/ASM.pue;
   const ec=[r.ec[0],r.ec[1],r.ec[2],it*(state.pue-1)];
@@ -959,9 +1072,10 @@ function scaled(r){
     c, csd:sc(r.csd,kc), clo:sc(r.clo,kc), chi:sc(r.chi,kc), cc,
     curve:r.curve?r.curve.map(v=>typeof v==="number"?v*kE:v):r.curve};
 }
-function val(m,key){ const r=scaled(m.results[key||wkey()]); if(!r) return null;
+function val(m,key){ const r=scaled(m.results[key||wkey()],m); if(!r) return null;
   const k=M(); return {v:r[k.key], sd:r[k.sd], lo:r[k.lo], hi:r[k.hi], comp:r[k.comp], cost:r.cost, curve:r.curve, measured:r.measured,
-    devMult:r.devMult?(state.metric==="carbon"?r.devMult.cc:r.devMult.ec):null}; }
+    ws:r.ws, hw:m.serving==="TPU"?"TPU":"GPU",
+    devMult:r.devMult?(state.metric==="carbon"?r.devMult.cc:state.metric==="water"?r.devMult.wc:r.devMult.ec):null}; }
 function confBand(c){
   if(c>0.85) return {c:"#4B9DA3",t:"Strong match",d:"Very close to the open models we benchmarked."};
   if(c>=0.55) return {c:"#4B9DA3",t:"Good match",d:"Comfortably within range of benchmarked open models."};
@@ -1053,21 +1167,34 @@ const meta = state.sortKey==="cost"?money(x.cost):(state.sortKey==="intel"?("AAI
       <span class="rchev">${open?'▴':'▾'}</span>
     </button>${open?detail(m,x):""}</div>`;
 }
-const METHLINK=`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-0926 ↗</a></div>`;
+const METHLINK_C=`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-0926 ↗</a></div>`;
+const methLink=()=>state.metric==="water"
+  ?`<div class="mlink">Factors and sources: <a href="${WATER.report}" target="_blank" rel="noopener noreferrer">Closed AI Water Calculation-1226 ↗</a></div>`
+  :METHLINK_C;
 const FACTORS=`<div class="gated"><b>CLEER Factors</b>Per-token intensity factors for carbon accounting and engineering telemetry integration. <a href="/factors-sample/" target="_blank" rel="noopener">See a sample →</a> <a href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Reach out →</a></div>`;
 const SCEN={
   energy:`<div class="scen"><b>CLEER estimates accelerator energy</b> for each model. The remaining components are added using defensible assumptions drawn from the latest research, standards, and established methodologies. PUE can be modified in the top right of the dashboard.</div>`,
-  carbon:`<div class="scen">Carbon intensity of electricity can be toggled in the top right of the dashboard.</div>`
+  carbon:`<div class="scen">Carbon intensity of electricity can be toggled in the top right of the dashboard.</div>`,
+  water:`<div class="scen">Freshwater consumed at the chip factories, in the data center's cooling and at the power plants. Location and cooling can be changed in the top right of the dashboard. <a href="${WATER.explorer}" target="_blank" rel="noopener noreferrer">Why published AI water figures differ →</a></div>`
 };
-function partSub(i){
+function partSub(i,x){
   const k=M();
+  if(state.metric==="water"){
+    const f=wFactors();
+    if(i===0) return `${WATER.emb[x&&x.hw||"GPU"]} L per kWh of chip energy`;
+    if(i===1) return `${f.wue} L per kWh of server energy, ${wCool().s}`;
+    return `${f.ewif} L per kWh of electricity, ${wLoc().l}`;
+  }
   if(state.metric==="energy"&&i===3) return `PUE ${state.pue.toFixed(2)} (facility overhead)`;
   if(state.metric==="carbon"&&i===0) return `electricity intensity ${state.ci} gCO₂e/kWh`;
   return k.parts[i][1];
 }
 function adjNote(){
-  if(isDefault()) return "";
   const bits=[];
+  if(state.metric==="water"){
+    if(state.wloc!=="us") bits.push(`location <b>${wLoc().l}</b>`);
+    if(state.wcool!=="us") bits.push(`cooling <b>${wCool().l.toLowerCase()}</b>`);
+  }
   if(isDefault()&&!bits.length) return "";
   if(state.pue!==ASM.pue) bits.push(`PUE <b>${state.pue.toFixed(2)}</b> (default ${ASM.pue.toFixed(2)})`);
   if(state.metric==="carbon"&&state.ci!==ASM.ci) bits.push(`electricity intensity <b>${state.ci} gCO₂e/kWh</b> (default ${ASM.ci})`);
@@ -1079,11 +1206,17 @@ function breakdown(x){
     return `<i style="width:${p.toFixed(2)}%;background:${k.pal[i]}" title="${k.parts[i][0]} — ${fmt(v)} ${k.unit} (${p.toFixed(1)}%)">${p>13?`<span>${p.toFixed(0)}%</span>`:""}</i>`;}).join("");
   const rows=x.comp.map((v,i)=>{const p=tot?v/tot*100:0;
     return `<div class="bd-row"><span class="bd-sw" style="background:${k.pal[i]}"></span>
-      <span class="bd-l">${k.parts[i][0]}<small>${partSub(i)}</small></span>
+      <span class="bd-l">${k.parts[i][0]}<small>${partSub(i,x)}</small></span>
       <span class="bd-v">${fmt(v)}</span><span class="bd-p">${p<0.1?"<0.1":p.toFixed(1)}%</span></div>`;}).join("");
   return `<div class="bd"><div class="bd-bar">${seg}</div>${rows}
     <div class="bd-tot"><span class="bl">Total ${state.metric}</span><span class="bv">${fmt(tot)} ${k.unit}</span></div>
+    ${state.metric==="water"&&x.ws!=null?scarcityHTML(x):""}
     ${SCEN[state.metric].replace(/<\/div>$/, adjNote()+"</div>")}</div>`;
+}
+function scarcityHTML(x){
+  const L=wLoc(), f=wFactors();
+  return `<div class="bd-sc"><span class="bl">Scarcity-weighted</span><span class="bv">${fmt(x.ws)} mL world-eq</span></div>
+    <p class="bd-scn">A separate measure from the liters above. Each liter is weighted by water stress where it is used, relative to the world average (AWARE 2.0; ${L.l} ×${f.cf}). Chip making uses a scarcity factor for the whole manufacturing chain.</p>`;
 }
 function tiles(m,x){
   const items=[["basis",m.basis],["hardware",m.hw],["released",formatReleaseMonth(m.rel)],
@@ -1134,7 +1267,7 @@ function estHTML(x){
     <span class="sr">Range ${fmt(x.lo)} to ${fmt(x.hi)} ${U}</span></div>`;
 }
 function detail(m,x){
-  const bdTitle=state.metric==="carbon"?"Carbon breakdown":"Energy breakdown";
+  const bdTitle={energy:"Energy breakdown",carbon:"Carbon breakdown",water:"Water breakdown"}[state.metric];
   const dn=devNote(m,x);
   const eq=equivalenceHTML(x.v);
 
@@ -1163,7 +1296,7 @@ function detail(m,x){
         <p class="dh" style="margin-top:16px">${bdTitle}</p>
         ${breakdown(x)}${dn}
   
-        ${METHLINK}
+        ${methLink()}
       </div>
     </div></div>`;
   }
@@ -1183,7 +1316,7 @@ function detail(m,x){
         <p class="dh" style="margin-top:16px">${bdTitle}</p>
         ${breakdown(x)}${dn}
         ${FACTORS}
-        ${METHLINK}
+        ${methLink()}
       </div>
     </div></div>`;
   }
@@ -1232,7 +1365,7 @@ function detail(m,x){
       ${breakdown(x)}${dn}
   
       ${FACTORS}
-      ${METHLINK}
+      ${methLink()}
     </div>
   </div></div>`;
   }
@@ -1342,8 +1475,8 @@ const XN={cost:"Cost",intel:"Performance",release:"Release Date"};
 function chartPts(){
   const k=wkey();
   return filtered().map(m=>{
-    const r=scaled(m.results[k]); if(!r) return null;
-    const y=state.metric==="energy"?r.e:r.c;
+    const r=scaled(m.results[k],m); if(!r) return null;
+    const y=r[M().key];
     let x = state.chX==="cost"?r.cost : state.chX==="intel"?m.intel : relNum(m.rel);
     return (x==null||y==null)?null:{m,x,y,rel:m.rel};
   }).filter(Boolean);
@@ -1449,7 +1582,7 @@ function renderChart(){
       <div class="pgrp"><span class="plab">Display</span>
         <label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> ${
           {intel:"Efficiency frontier",
-           cost:(state.metric==="energy"?"Energy":"Carbon")+" per $ guides",
+           cost:cap(M().word)+" per $ guides",
            release:"Release by performance"}[state.chX]}</label>
         <label class="sw"><input type="checkbox" id="swLog" ${state.chLog?"checked":""}> Log scale</label>
       </div>
@@ -1466,7 +1599,7 @@ function renderChart(){
 }
 function drawChart(){
   const U=M().unit, w=WL[wkey()];
-  $("#chTitle").textContent=`${(state.metric==="energy"?"Energy":"Carbon")} vs ${XN[state.chX]}`;
+  $("#chTitle").textContent=`${cap(M().word)} vs ${XN[state.chX]}`;
   $("#chSub").textContent=`${w.use_case}, ${w.tier.toLowerCase()} session, estimate${state.verb?", verbosity-adjusted":""}${state.dev?", incl. model development":""}${asmTag()}`;
   const pts=chartPts();
   $("#chCount").textContent=`${pts.length} models`;
@@ -1496,7 +1629,7 @@ function drawChart(){
   s+=`<line class="axline" x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}"/>`;
   s+=`<line class="axline" x1="${pL}" y1="${pT}" x2="${pL}" y2="${pT+ph}"/>`;
   s+=`<text class="axt" x="${pL+pw/2}" y="${H-14}" text-anchor="middle">${XT[state.chX]} →</text>`;
-  s+=`<text class="axt" transform="translate(16,${pT+ph/2}) rotate(-90)" text-anchor="middle">${state.metric==="energy"?"Energy":"Carbon"} (${U} per session) →</text>`;
+  s+=`<text class="axt" transform="translate(16,${pT+ph/2}) rotate(-90)" text-anchor="middle">${cap(M().word)} (${U} per session) →</text>`;
   const jit={};
   if(state.chX==="release") pts.forEach(p=>{(jit[p.rel]=jit[p.rel]||[]).push(p);});
   const px=p=>{if(state.chX!=="release")return X(p.x);
@@ -1736,7 +1869,7 @@ function placeSort(){const sd=$("#sdrop"); if(!sd) return;
   sd.classList.toggle("al", sd.getBoundingClientRect().right < 200);}
 $("#mword").addEventListener("click",()=>{const w=$("#mword");w.classList.add("swap");
   closeAsm();
-  setTimeout(()=>{state.metric=state.metric==="energy"?"carbon":"energy";render();w.classList.remove("swap");},200);});
+  setTimeout(()=>{state.metric={energy:"carbon",carbon:"water",water:"energy"}[state.metric];render();w.classList.remove("swap");},200);});
 $("#mtog").addEventListener("click",e=>{const b=e.target.closest("button[data-metric]");
   if(!b||b.dataset.metric===state.metric)return;
   const w=$("#mword");w.classList.add("swap"); closeAsm();
@@ -1813,13 +1946,21 @@ const ASMCFG={
 };
 const CHEV=`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
 function asmTag(){
-  if(isDefault()) return "";
+  if(isDefault()) return waterTag();
   const t=[];
   if(state.pue!==ASM.pue) t.push(`PUE ${state.pue.toFixed(2)}`);
   if(state.metric==="carbon"&&state.ci!==ASM.ci) t.push(`${state.ci} gCO₂e/kWh`);
-  return t.length?", "+t.join(", "):"";
+  return (t.length?", "+t.join(", "):"")+waterTag();
+}
+function waterTag(){
+  if(state.metric!=="water"||waterDefault()) return "";
+  const t=[];
+  if(state.wloc!=="us") t.push(wLoc().l);
+  if(state.wcool!=="us") t.push(wCool().s);
+  return ", "+t.join(", ");
 }
 function renderAsmButton(){
+  if(state.metric==="water") return renderWaterButton();
   const c=ASMCFG[state.metric], btn=$("#asmBtn"); if(!c||!btn) return;
   const v=state[c.key], def=ASM[c.key], isDef=Math.abs(v-def)<1e-9;
   btn.innerHTML=`<span class="asm-dot${isDef?" def":""}" aria-hidden="true"></span>${c.label?`<span class="asm-k">${c.label}</span>`:""}`+
@@ -1837,6 +1978,7 @@ function setAsm(key,v){
   cancelAnimationFrame(asmRaf); asmRaf=requestAnimationFrame(render);
 }
 function buildAsmPop(){
+  if(state.metric==="water") return buildWaterPop();
   const c=ASMCFG[state.metric], def=ASM[c.key], pop=$("#asmPop");
   pop.innerHTML=`<p class="asm-h">${c.title}</p><p class="asm-d">${c.desc}</p>
     <div class="asm-val"><input id="asmIn" type="number" inputmode="decimal" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.title}">
@@ -1859,6 +2001,7 @@ function buildAsmPop(){
   syncAsmPop();
 }
 function syncAsmPop(){
+  if(state.metric==="water") return syncWaterPop();
   const c=ASMCFG[state.metric], v=state[c.key], def=ASM[c.key], r=$("#asmRange"); if(!r) return;
   r.value=v; r.style.setProperty("--p",((v-c.min)/(c.max-c.min)*100)+"%");
   const inp=$("#asmIn"); if(document.activeElement!==inp) inp.value=v.toFixed(c.dp);
@@ -1870,6 +2013,38 @@ function syncAsmPop(){
   else d.innerHTML=`${what} <b>${pct>0?"+":"−"}${Math.abs(pct)}%</b>`;
   $("#asmPresets").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",Math.abs(+b.dataset.v-v)<1e-9));
   $("#asmReset").disabled=Math.abs(v-def)<1e-9;
+}
+/* Water: location and cooling pickers. They change water only; PUE and carbon intensity keep
+   their own controls. */
+function renderWaterButton(){
+  const btn=$("#asmBtn"), L=wLoc(), C=wCool(), def=waterDefault();
+  btn.innerHTML=`<span class="asm-dot${def?" def":""}" aria-hidden="true"></span><span class="asm-k">Water</span>`+
+    `<span class="asm-v">${L.l},</span><span class="asm-u">${C.s}</span>${CHEV}`;
+  btn.title=def?"Default: US average. Click to change location and cooling.":"Changed from the US-average default. Click to change.";
+  btn.setAttribute("aria-label",`Water assumptions: ${L.l}, ${C.s}${def?" (default)":""}`);
+}
+function buildWaterPop(){
+  const pop=$("#asmPop");
+  const chip=(grp,o,small)=>`<button class="chip" type="button" data-${grp}="${o.id}"${o.g&&o.id!=="us"?` title="Grid region: ${o.g}"`:""}>${o.l}<small>${small}</small></button>`;
+  pop.innerHTML=`<p class="asm-h">Location and cooling</p>
+    <p class="asm-d">Power plants in each grid region use different amounts of water per kWh, and cooling systems evaporate different amounts on site.</p>
+    <p class="asm-gl">Location, L per kWh of electricity</p>
+    <div class="asm-presets" id="wLocs">${WLOC.map(o=>chip("loc",o,(o.ewif??WATER.ewif).toFixed(2))).join("")}</div>
+    <p class="asm-gl">Cooling, L per kWh of server energy</p>
+    <div class="asm-presets" id="wCools">${WCOOL.map(o=>chip("cool",o,(o.wue??WATER.wue).toFixed(2))).join("")}</div>
+    <div class="asm-note">These settings change water only. PUE (set in Energy) and electricity carbon intensity (set in Carbon) keep their own values, so a combination may not describe a real data center. Electricity: <a href="${WATER.em}" target="_blank" rel="noopener noreferrer">Electricity Maps</a>, 2025. Cooling: Lawrence Berkeley National Laboratory, 2024.</div>
+    <div class="asm-foot"><button class="asm-reset" id="asmReset" type="button">↺ Reset to default</button>
+      <span class="asm-link">applies to every view</span></div>`;
+  $("#wLocs").addEventListener("click",e=>{const b=e.target.closest("button[data-loc]"); if(b){state.wloc=b.dataset.loc; syncWaterPop(); render();}});
+  $("#wCools").addEventListener("click",e=>{const b=e.target.closest("button[data-cool]"); if(b){state.wcool=b.dataset.cool; syncWaterPop(); render();}});
+  $("#asmReset").addEventListener("click",()=>{state.wloc="us"; state.wcool="us"; syncWaterPop(); render();});
+  syncWaterPop();
+}
+function syncWaterPop(){
+  const pop=$("#asmPop"); if(!pop) return;
+  pop.querySelectorAll("button[data-loc]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.loc===state.wloc));
+  pop.querySelectorAll("button[data-cool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cool===state.wcool));
+  const r=$("#asmReset"); if(r) r.disabled=waterDefault();
 }
 function openAsm(){ state.asmOpen=true; buildAsmPop(); $("#asmPop").classList.add("on"); $("#asmBtn").setAttribute("aria-expanded","true"); }
 function closeAsm(){ state.asmOpen=false; $("#asmPop").classList.remove("on"); $("#asmBtn").setAttribute("aria-expanded","false"); }
@@ -1891,10 +2066,12 @@ const GUIDE={
   contact:"https://sustainableaigroup.com/#contact",
   lede:{
     energy:"Electricity used per session by each AI model, including the data center's cooling and power distribution.",
-    carbon:"Greenhouse gas emissions per session, from the electricity used and from building the hardware and data centers."},
+    carbon:"Greenhouse gas emissions per session, from the electricity used and from building the hardware and data centers.",
+    water:"Freshwater consumed per session at the chip factories, in the data center's cooling and at the power plants."},
   report:{
     energy:["Energy report","CLEER Technical Report","https://reports.sustainableaigroup.com/CLEER-Tech-Report"],
-    carbon:["Carbon report","Closed AI Emissions Calculation","https://reports.sustainableaigroup.com/ai-emissions"]}
+    carbon:["Carbon report","Closed AI Emissions Calculation","https://reports.sustainableaigroup.com/ai-emissions"],
+    water:["Water report","Closed AI Water Calculation",WATER.report]}
 };
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function renderGuide(){
@@ -1922,14 +2099,20 @@ function renderGuide(){
     pueDef?"US data center average":`Changed from ${ASM.pue.toFixed(2)}`+(own?"":", in Energy"),own);
   let rows="", note="";
   if(k==="energy") rows=pue(true);
-  else {
+  else if(k==="carbon"){
     rows=row("Electricity",`${state.ci} gCO₂e/kWh`,ciDef?ASMCFG.carbon.defLabel:`Changed from ${ASM.ci}`,true)+pue(false);
     note="Emissions from making the hardware and building the data centers are included and do not change with these settings.";
+  } else {
+    const L=wLoc(), C=wCool(), f=wFactors();
+    rows=row("Location",esc(L.l),`${f.ewif.toFixed(2)} L per kWh of electricity`,true)+
+         row("Cooling",esc(C.l),`${f.wue.toFixed(2)} L per kWh of server energy`,true)+pue(false);
+    note="Water uses grid electricity, the higher-water case. The carbon default assumes on-site gas, which uses little water.";
   }
   $("#gdAsm").innerHTML=rows;
   $("#gdNote").textContent=note; $("#gdNote").hidden=!note;
   const R=GUIDE.report[k];
   const links=[["How CLEER works","The method, step by step",GUIDE.cleer],R];
+  if(k==="water") links.push(["Water explorer","Why AI water estimates vary",WATER.explorer]);
   links.push(["Per-token factors","For inventories and tools",GUIDE.contact]);
   $("#gdLinks").innerHTML=links.map(([t,d,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">`+
     `<span class="t"><span aria-hidden="true">↗</span>${t}</span><span class="d">${d}</span></a>`).join("");

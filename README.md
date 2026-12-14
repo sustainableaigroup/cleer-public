@@ -8,6 +8,18 @@ AI inference for closed and open models. Methodology: [CLEER Technical Report](h
 Data releases follow the CLEER version (e.g. CLEER-Text-0926) with quarterly updates; dashboard
 features may be updated between data releases.
 
+### 2026-12-17 · Water (CAIWC-1226)
+- Added **Water** as a third metric, from the
+  [Closed AI Water Calculation](https://reports.sustainableaigroup.com/ai-water/) (CAIWC-1226):
+  freshwater consumed per session at the chip factories, in the data center's cooling and at the
+  power plants. Defaults are the 2024 US data center average for cooling (0.57 L per kWh of server
+  energy) and Electricity Maps' 2025 US grid average (1.27 L per kWh). A Water control sets the
+  location (US average or 7 grid regions) and the cooling type; PUE and carbon intensity keep their
+  own controls. Model cards show the 3 parts, the total, a scarcity-weighted result (AWARE 2.0) and
+  a kitchen comparison. How to read these numbers links the water report and the
+  [AI water explorer](https://sustainableaigroup.com/water-explorer).
+- Data schema: optional top-level `water` block for the water factors. Nothing else changes.
+
 ### 2026-12-14 · Dashboard update
 - Added **Account for model development?** toggle. When on, each session includes its share of
   the provider's training, research and experimentation, using the development ratio from the
