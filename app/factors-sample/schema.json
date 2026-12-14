@@ -11,7 +11,7 @@
         {
           "name": "cleer_version",
           "type": "string",
-          "description": "Version of methodology, with modality (text) and date of release (September 2026)"
+          "description": "Version of methodology, with modality (text) and month of release (MMYY)"
         },
         {
           "name": "cleer_model_id",
@@ -31,27 +31,77 @@
         {
           "name": "energy_per_input_token_wh_mean",
           "type": "number",
-          "description": "Wh per uncached input token"
+          "description": "Estimate: Wh per uncached input token. Use this in every calculation"
+        },
+        {
+          "name": "energy_per_input_token_wh_lo",
+          "type": "number",
+          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_input_token_wh_hi",
+          "type": "number",
+          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_input_token_gsd",
+          "type": "number",
+          "description": "Geometric standard deviation, the factor that sets the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_input_token_wh_sd",
           "type": "number",
-          "description": "Standard deviation. Blank on open-weight rows"
+          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_cached_input_token_wh_mean",
+          "type": "number",
+          "description": "Estimate: Wh per cached (cache-read) input token. Use this in every calculation"
+        },
+        {
+          "name": "energy_per_cached_input_token_wh_lo",
+          "type": "number",
+          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_cached_input_token_wh_hi",
+          "type": "number",
+          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_cached_input_token_gsd",
+          "type": "number",
+          "description": "Geometric standard deviation. Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_cached_input_token_wh_sd",
+          "type": "number",
+          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
         },
         {
           "name": "energy_per_output_token_wh_mean",
           "type": "number",
-          "description": "Wh per output token"
+          "description": "Estimate: Wh per output token. Use this in every calculation"
+        },
+        {
+          "name": "energy_per_output_token_wh_lo",
+          "type": "number",
+          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_output_token_wh_hi",
+          "type": "number",
+          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+        },
+        {
+          "name": "energy_per_output_token_gsd",
+          "type": "number",
+          "description": "Geometric standard deviation. Blank on open-weight rows"
         },
         {
           "name": "energy_per_output_token_wh_sd",
           "type": "number",
-          "description": "Standard deviation. Blank on open-weight rows"
-        },
-        {
-          "name": "cache_price_ratio",
-          "type": "number",
-          "description": "Cache-read intensity as a fraction of input intensity. Per model, not a constant"
+          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
         },
         {
           "name": "proxy_confidence",
