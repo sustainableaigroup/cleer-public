@@ -398,7 +398,7 @@ dev_operational_gco2e_mb = dev_operational_gco2e_lb
 
 `grid_ci_gco2e_per_kwh` in the output records the location-based factor applied to the inference leg: the provider table value, or `grid_ci_lb_gco2e_per_kwh` where a regional row applies (§4.5) and `onsite_gas_documented` is FALSE.
 
-`grid_ci_mb` is the regional row's `grid_ci_mb_gco2e_per_kwh` where one applies and is not blank. Otherwise it is the location-based factor, and market-based equals location-based. The provider table carries no market-based factor, because no provider currently supplies contractual renewable-energy documentation that covers the facility serving you, reaches you, and meets the GHG Protocol Scope 2 quality criteria. Keep the 2 columns separate in your reporting: inventory and inference footprints (Step 6) are built on location-based emissions, and market-based emissions are reported alongside them.
+`grid_ci_mb` is the regional row's `grid_ci_mb_gco2e_per_kwh` where one applies and is not blank. Otherwise it is the location-based factor, and market-based equals location-based. The provider table carries no market-based factor, because no provider currently supplies contractual renewable-energy documentation that covers the facility serving you, reaches you, and meets the GHG Protocol Scope 2 quality criteria. Both carry through to separate totals in Step 6. Location-based is the main figure; market-based is a secondary figure reported alongside it.
 
 Model development uses the provider table grid factor even where a regional factor applies to the inference leg (§8), because development does not run in the region that served your requests.
 
@@ -436,6 +436,20 @@ inventory_kgco2e_sd   = inference_kgco2e_sd + development_kgco2e_sd
 
 inventory_ratio = inventory_kgco2e / inference_kgco2e
 ```
+
+**Step 6, market-based.** The same sums with the market-based operational emissions from Step 3. Everything else in them is the same as in the location-based totals.
+
+```
+inference_kgco2e_mb   = (operational_gco2e_mb + construction_gco2e + embodied_gco2e) / 1000
+development_kgco2e_mb = (dev_operational_gco2e_mb + dev_construction_gco2e + dev_embodied_gco2e) / 1000
+inventory_kgco2e_mb   = inference_kgco2e_mb + development_kgco2e_mb
+
+inference_kgco2e_mb_sd   = inference_kgco2e_mb × relative_sd
+development_kgco2e_mb_sd = development_kgco2e_mb × dev_relative_sd
+inventory_kgco2e_mb_sd   = inference_kgco2e_mb_sd + development_kgco2e_mb_sd
+```
+
+The location-based totals are the main figures. The market-based totals are secondary: report them alongside, labelled as market-based, and never in place of the location-based figures. They equal the location-based totals unless a regional row gives a market-based grid factor (§4.5).
 
 Relative uncertainty passes through steps 2 to 5 unchanged, because every one of those steps multiplies by a fixed constant. When `accel_kwh_sd` is null, every standard deviation and relative SD on the row is null, including `dev_relative_sd` and `dev_accel_kwh_sd` from Step 1c. The estimates are unaffected.
 
@@ -528,6 +542,7 @@ Each release states here the share of development in the inventory footprint and
 | `inference_kgco2e`, `inference_kgco2e_sd`, `relative_sd` | 6 |
 | `development_kgco2e`, `development_kgco2e_sd`, `dev_relative_sd` | 6 |
 | `inventory_kgco2e`, `inventory_kgco2e_sd`, `inventory_ratio` | 6 |
+| `inference_kgco2e_mb`, `inference_kgco2e_mb_sd`, `development_kgco2e_mb`, `development_kgco2e_mb_sd`, `inventory_kgco2e_mb`, `inventory_kgco2e_mb_sd` | 6, market-based |
 | `CAIWC_version`, `wue_rung`, `ewif_rung`, `emb_water_rung` | Reference |
 | `it_energy_kwh`, `dev_it_energy_kwh` | 7 |
 | `water_onsite_l`, `water_generation_l`, `water_embodied_l` | 7 |
@@ -595,6 +610,9 @@ Include the footprint name in the label along with the uncertainty measure. For 
 - Alongside: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
 - Where coverage is below 100%: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation, quantified for 99.6% of the total)"
 - Avoid: "342.2 tCO₂e" with no footprint named
+- Market-based, as a secondary figure after the location-based ones: "Market-based: inventory footprint 301.5 tCO₂e (range 133.0–463.2 tCO₂e, 1 standard deviation)"
+
+Market-based totals roll up and take their range in the same way, from their own columns (`inventory_kgco2e_mb_sd` and so on).
 
 The development range is wider because `dev_ratio` uses reconstructed spending and capacity data in place of measured energy. It carries the CLEER uncertainty plus the uncertainty in that ratio. Combining them in quadrature would assume independence that has not been established.
 
