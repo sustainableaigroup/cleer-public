@@ -29,8 +29,8 @@
   .eyebrow b{color:var(--accent);font-weight:400;}
   h1{font:400 clamp(44px,7vw,84px)/0.95 var(--head);letter-spacing:-0.035em;margin:0;}
   .range{position:relative;height:10px;border-radius:5px;background:var(--mist);margin:26px 0 30px;max-width:480px;}
-  .range i{position:absolute;left:38%;width:26%;top:0;bottom:0;border-radius:5px;background:var(--band);}
-  .range b{position:absolute;left:50%;top:-7px;width:3px;height:24px;border-radius:2px;background:var(--accent);}
+  .range i{position:absolute;left:36%;width:34%;top:0;bottom:0;border-radius:5px;background:var(--band);}
+  .range b{position:absolute;left:47%;top:-7px;width:3px;height:24px;border-radius:2px;background:var(--accent);}
   .lede{font-size:19px;color:var(--soft);max-width:640px;margin:0;}
   .lede strong{color:var(--ink);font-weight:500;}
   .badges{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:28px;}
@@ -127,7 +127,7 @@
   <p>Releases come out quarterly and are named by month and year (0926, 1226, 0327). Each one is complete: it
     replaces the previous release, and released files are never changed afterwards. A release covers every closed and
     open model on the <a href="/">CLEER Dashboard</a>.</p>
-  <div><div class="row"><span class="arw dot">·</span><span class="fn">cleer_model_factors.csv</span><span class="desc">Energy per input, cached and output token for every model covered, with standard deviations and a proxy-quality score</span></div>
+  <div><div class="row"><span class="arw dot">·</span><span class="fn">cleer_model_factors.csv</span><span class="desc">Energy per input, cached input and output token for every model covered: each an estimate with a range, and a proxy-quality score</span></div>
 <div class="row"><span class="arw dot">·</span><span class="fn">provider_factors.csv</span><span class="desc">Per provider: server and idle uplifts, PUE, grid carbon intensity, construction and hardware emissions, model-development ratio and water factors, each with its evidence tier</span></div>
 <div class="row"><span class="arw dot">·</span><span class="fn">spec.md</span><span class="desc">The CLEER Implementation Specification: usage fields, model-name matching, the calculation, validation checks and assumptions</span></div>
 <div class="row"><span class="arw dot">·</span><span class="fn">cleer_reference.py</span><span class="desc">A reference implementation in Python (standard library only), with sample usage</span></div>

@@ -34,7 +34,7 @@ serving providers of open-weight models and a default.
 
 | File | Contents |
 | --- | --- |
-| `cleer_model_factors.csv` | Energy per input, cached and output token for every model covered, with standard deviations and a proxy-quality score |
+| `cleer_model_factors.csv` | Energy per input, cached input and output token for every model covered: each an estimate with a range, and a proxy-quality score |
 | `provider_factors.csv` | Per provider: server and idle uplifts, PUE, grid carbon intensity, construction and hardware emissions, model-development ratio and water factors, each with its evidence tier |
 | `spec.md` | The CLEER Implementation Specification: usage fields, model-name matching, the calculation, validation checks and assumptions |
 | `cleer_reference.py` | A reference implementation in Python (standard library only), with sample usage |

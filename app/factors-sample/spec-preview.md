@@ -187,24 +187,41 @@ One row per model, versioned with each CLEER release.
 
 | Field | Example (synthetic) | Meaning |
 | --- | --- | --- |
-| `cleer_version` | CLEER-Text-SAMPLE | Version of methodology, with modality (text) and date of release (September 2026) |
+| `cleer_version` | CLEER-Text-SAMPLE | Version of methodology, with modality (text) and month of release (MMYY) |
 | `cleer_model_id` | example-large | Join key to `model_name` |
 | `provider` | lab-a | Organization that built the model. The join key to the provider table for closed models only (§2) |
 | `hardware_class` | gpu-served | Cross-check against the provider table |
-| `energy_per_input_token_wh_mean` | 2.47E-06 | Wh per uncached input token |
-| `energy_per_input_token_wh_sd` | 5.13E-07 | Standard deviation. Blank on open-weight rows |
-| `energy_per_output_token_wh_mean` | 7.39E-05 | Wh per output token |
-| `energy_per_output_token_wh_sd` | 1.63E-05 | Standard deviation. Blank on open-weight rows |
-| `cache_price_ratio` | 0.10 | Cache-read intensity as a fraction of input intensity. Per model, not a constant |
+| `energy_per_input_token_wh_mean` | 2.47E-06 | Estimate: Wh per uncached input token. Use this in every calculation |
+| `energy_per_input_token_wh_lo` | 1.60E-06 | Low end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_input_token_wh_hi` | 3.33E-06 | High end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_input_token_gsd` | 1.440 | Geometric standard deviation, the factor that sets the range. Blank on open-weight rows |
+| `energy_per_input_token_wh_sd` | 9.31E-07 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_mean` | 2.47E-07 | Estimate: Wh per cached (cache-read) input token. Use this in every calculation |
+| `energy_per_cached_input_token_wh_lo` | 1.60E-07 | Low end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_hi` | 3.33E-07 | High end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_cached_input_token_gsd` | 1.440 | Geometric standard deviation. Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_sd` | 9.31E-08 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
+| `energy_per_output_token_wh_mean` | 7.39E-05 | Estimate: Wh per output token. Use this in every calculation |
+| `energy_per_output_token_wh_lo` | 3.14E-05 | Low end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_output_token_wh_hi` | 1.14E-04 | High end of the range (1 standard deviation). Blank on open-weight rows |
+| `energy_per_output_token_gsd` | 1.910 | Geometric standard deviation. Blank on open-weight rows |
+| `energy_per_output_token_wh_sd` | 5.33E-05 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
 | `proxy_confidence` | 0.700 | Quality of the architectural match underlying the estimate. Blank where no proxy is used |
 | `alias` | composer-2.5 | Other model names that take this row's factors, lowercase, separated by \|. Empty for most models |
 | `open_weight` | FALSE | Model weights are public. Join on the serving provider, not the builder (§2) |
 
-Derive the cache-read mean and standard deviation from the input figures as r × mean and r × sd. Separate cache-read columns would duplicate these values and could drift from them. Calculate both during the join.
+**Estimate and range.** Each factor is an estimate with a range. The uncertainty in projecting open-model measurements onto closed models is proportional rather than additive: a factor is as likely to be 1.5 times too high as 1.5 times too low. CLEER therefore describes each factor as a log-normal spread, written in four columns:
 
-Carry `proxy_confidence` into your output to identify models supported by stronger architectural matches. It is a relative quality signal, not a probability or an additional uncertainty term; uncertainty is already captured by the standard deviations. Two groups of models omit this field because their estimates do not rely on an open-model proxy. Gemini estimates use Google's published accelerator-energy disclosure (CLEER Technical Report, Annex A). Open-weight estimates are measured on the model itself.
+- `_mean`: the estimate, the expected value of the spread. Use it in every calculation, so that totals add up correctly.
+- `_lo` and `_hi`: the range of one standard deviation, the median of the spread divided and multiplied by the geometric standard deviation. It never reaches zero. Quote it when you show one model's factor, as "[estimate] Wh per output token (range [low] to [high])".
+- `_gsd`: the geometric standard deviation, the factor behind the range.
+- `_sd`: the ordinary standard deviation of the same spread, in Wh. Use it to add up uncertainty across rows (§5). Ranges cannot be added.
 
-Open-weight rows also carry no standard deviations. CLEER's standard deviations describe the uncertainty in projecting open-model measurements onto closed models, and a directly measured model involves no projection. The factor is still not exact: your serving provider's hardware and batching may differ from our benchmark conditions. That difference is not quantified, so rollups that include open-weight usage carry a slightly narrower band than the full uncertainty.
+Cached input has its own factor. Use it as given; do not derive it from the input factor.
+
+Carry `proxy_confidence` into your output to identify models supported by stronger architectural matches. It is a relative quality signal, not a probability or an additional uncertainty term; uncertainty is already captured by the range and standard deviation. Two groups of models omit this field because their estimates do not rely on an open-model proxy. Gemini estimates use Google's published accelerator-energy disclosure (CLEER Technical Report, Annex A). Open-weight estimates are measured on the model itself.
+
+Open-weight rows also carry no range or standard deviation. CLEER's ranges describe the uncertainty in projecting open-model measurements onto closed models, and a directly measured model involves no projection. The factor is still not exact: your serving provider's hardware and batching may differ from our benchmark conditions. That difference is not quantified, so rollups that include open-weight usage carry a slightly narrower range than the full uncertainty.
 
 An alias assigns activity to the model behind it (CAIEC §3.3). Aliases can change between releases, for example when a model gets its own factor, and a change to them changes `cleer_version`.
 
@@ -289,12 +306,12 @@ From Step 2 onward the chain runs twice, once over inference accelerator energy 
 **Step 1: accelerator energy.** The energy drawn by the AI chips themselves.
 
 ```
-e_in  = energy_per_input_token_wh_mean
-e_out = energy_per_output_token_wh_mean
-r     = cache_price_ratio
+e_in     = energy_per_input_token_wh_mean
+e_cached = energy_per_cached_input_token_wh_mean
+e_out    = energy_per_output_token_wh_mean
 
 accel_kwh_input_uncached = (uncached_input_tokens + cache_creation_input_tokens) × e_in / 1000
-accel_kwh_input_cached   = cached_input_tokens × (r × e_in) / 1000
+accel_kwh_input_cached   = cached_input_tokens × e_cached / 1000
 accel_kwh_output         = output_tokens × e_out / 1000
 
 accel_energy_kwh = sum of the three
@@ -305,12 +322,16 @@ Count `cache_creation_input_tokens` at full input intensity. A cache read skips 
 **Step 1b: uncertainty.** Absolute standard deviation, in the same units.
 
 ```
+sd_in     = energy_per_input_token_wh_sd
+sd_cached = energy_per_cached_input_token_wh_sd
+sd_out    = energy_per_output_token_wh_sd
+
 accel_kwh_sd = ( (uncached_input_tokens + cache_creation_input_tokens) × sd_in
-               + cached_input_tokens × (r × sd_in)
+               + cached_input_tokens × sd_cached
                + output_tokens × sd_out ) / 1000
 ```
 
-Cache-read uncertainty scales by the same ratio as the mean, since cache-read energy is defined as a fixed multiple of input energy. Where the CLEER row has no standard deviation (open-weight models, §4.1), leave `accel_kwh_sd` null. Do not set it to zero: zero states that the estimate is exact, while null states that it was not estimated.
+Use the ordinary standard deviations (`_sd`) here, never the range columns: standard deviations add up across token types and rows, ranges do not. Where the CLEER row has no standard deviation (open-weight models, §4.1), leave `accel_kwh_sd` null. Do not set it to zero: zero states that the estimate is exact, while null states that it was not estimated.
 
 **Step 1c: model development accelerator energy.** Your allocated share of the energy the provider spent building the model.
 
@@ -323,7 +344,7 @@ dev_accel_kwh_sd = dev_accel_energy_kwh × dev_relative_sd
 
 The allocation basis is tokens. Your tokens are your share of the provider's output for the period, and `dev_ratio` expresses that provider's development energy against its own inference energy. Multiplying one by the other allocates development energy in proportion to your use of the service. That is the supplier-total-and-share method described in Box 8.2 of the Scope 3 Standard, with tokens as the production unit (CAIEC §9.2).
 
-Add the 2 relative uncertainties. `dev_ratio` and the CLEER estimate both depend on assumptions about how a provider builds and serves its models, so independence cannot be assumed. Where the correlation structure is unknown, CAIEC uses the bounding case (§11.1), here the sum of the relative terms. The development leg therefore carries a wider band than inference, and the inventory footprint a wider band than either leg.
+Add the 2 relative uncertainties. `dev_ratio` and the CLEER estimate both depend on assumptions about how a provider builds and serves its models, so independence cannot be assumed. Where the correlation structure is unknown, CAIEC uses the bounding case (§11.1), here the sum of the relative terms. The development leg therefore carries a wider range than inference, and the inventory footprint a wider range than either leg.
 
 **Step 2: facility energy.** Scales chip energy up to whole-data-center energy.
 
@@ -386,7 +407,7 @@ inventory_kgco2e_sd   = inference_kgco2e_sd + development_kgco2e_sd
 inventory_ratio = inventory_kgco2e / inference_kgco2e
 ```
 
-Relative uncertainty passes through steps 2 to 5 unchanged, because every one of those steps multiplies by a fixed constant. When `accel_kwh_sd` is null, every standard deviation and relative SD on the row is null, including `dev_relative_sd` and `dev_accel_kwh_sd` from Step 1c. The central values are unaffected.
+Relative uncertainty passes through steps 2 to 5 unchanged, because every one of those steps multiplies by a fixed constant. When `accel_kwh_sd` is null, every standard deviation and relative SD on the row is null, including `dev_relative_sd` and `dev_accel_kwh_sd` from Step 1c. The estimates are unaffected.
 
 Every emissions total on an output row identifies its footprint. The field name `total` has been retired because it could refer to either the inference or inventory footprint and lead to mislabelled figures in downstream reports.
 
@@ -505,7 +526,19 @@ rollup_inv_kg    = SUM(inventory_kgco2e)
 
 Water standard deviations (`inference_water_l_sd`, `development_water_l_sd` and `inventory_water_l_sd`) roll up the same way.
 
-CAIEC uses a linear sum as the bounding case (§11.1). Combining uncertainties in quadrature would assume independent errors and produce a narrower band, but model estimates share methodology and calibration data. The linear sum avoids understating uncertainty under this assumption.
+Turn the rolled-up total and SD into a range only at the end, after summing, in the same form as the factors (§4.1): the range of one standard deviation of the log-normal with that estimate and SD.
+
+```
+s2         = ln(1 + (rollup_sd_kg / rollup_total_kg)²)
+median     = rollup_total_kg / exp(s2 / 2)
+gsd        = exp(√s2)
+range_low  = median / gsd
+range_high = median × gsd
+```
+
+Never add up the factors' `_lo` or `_hi` columns, or per-row ranges: the result is not the range of the total.
+
+CAIEC uses a linear sum as the bounding case (§11.1). Combining uncertainties in quadrature would assume independent errors and produce a narrower range, but model estimates share methodology and calibration data. The linear sum avoids understating uncertainty under this assumption.
 
 SUM skips nulls in SQL and in most data tools, so the rollup SD covers only rows that carry one. Record the share of the total it covers:
 
@@ -514,25 +547,26 @@ rollup_sd_coverage = SUM(inference_kgco2e WHERE inference_kgco2e_sd IS NOT NULL)
 -- identically for the inventory footprint
 ```
 
-State the coverage alongside the band when it is below 100%, and report no band when it is 0%.
+State the coverage alongside the range when it is below 100%, and report no range when it is 0%.
 
-Present the central estimate ± 1 SD and label the band as a standard deviation. Its coverage depends on correlations between model errors, which are not established. With perfectly correlated errors, the band is roughly a 68% range; with independent errors, the same absolute band is closer to 95–98%. Neither correlation assumption can be substantiated, so CAIEC describes how the bounding range is calculated and assigns no coverage percentage. For example:
+Present the estimate with its range and label the range as one standard deviation. Its coverage depends on correlations between model errors, which are not established. With perfectly correlated errors, the range is roughly a 68% range; with independent errors, the same range covers more. Neither correlation assumption can be substantiated, so CAIEC describes how the bounding range is calculated and assigns no coverage percentage. For example:
 
-- Report: "142.6 tCO₂e (± 51.4 tCO₂e, 1 standard deviation)"
-- Avoid: "142.6 tCO₂e (68% confidence interval 91.2–194.0)"
+- Report: "142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
+- Avoid: "142.6 tCO₂e (68% confidence interval 94.6–190.3)"
+- Avoid: "142.6 ± 51.4 tCO₂e": a symmetric band misstates the shape of the uncertainty and can reach below zero
 
-Do not widen the band to 1.96 SD to imply 95% coverage. That percentage is unsupported and the apparent range would roughly double.
+Do not widen the range to 1.96 standard deviations to imply 95% coverage. That percentage is unsupported.
 
 Include the footprint name in the label along with the uncertainty measure. For example, using illustrative values:
 
-- Report: "Inventory footprint 342.2 tCO₂e (± 236.1 tCO₂e, 1 standard deviation), of which model development 199.6 tCO₂e"
-- Alongside: "Inference footprint 142.6 tCO₂e (± 51.4 tCO₂e, 1 standard deviation)"
-- Where coverage is below 100%: "Inference footprint 142.6 tCO₂e (± 51.4 tCO₂e, 1 standard deviation, quantified for 99.6% of the total)"
+- Report: "Inventory footprint 342.2 tCO₂e (range 150.9–525.7 tCO₂e, 1 standard deviation), of which model development 199.6 tCO₂e"
+- Alongside: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
+- Where coverage is below 100%: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation, quantified for 99.6% of the total)"
 - Avoid: "342.2 tCO₂e" with no footprint named
 
-The development band is wider because `dev_ratio` uses reconstructed spending and capacity data in place of measured energy. It carries the CLEER uncertainty plus the uncertainty in that ratio. Combining them in quadrature would assume independence that has not been established.
+The development range is wider because `dev_ratio` uses reconstructed spending and capacity data in place of measured energy. It carries the CLEER uncertainty plus the uncertainty in that ratio. Combining them in quadrature would assume independence that has not been established.
 
-Report the central estimate and disclose uncertainty alongside it. Adding uncertainty to the estimate would double-count conservatism already built into factor selection.
+Report the estimate and disclose its range alongside it. Adding uncertainty to the estimate would double-count conservatism already built into factor selection.
 
 **Publishing results.** Outputs can go into GHG inventories and other disclosures, presented at an aggregated level that does not reveal individual factor values. A per-model figure published next to its token count would let a reader back out the factor, so aggregate across models or publish one figure without the other. When you publish, cite the source, for example:
 
@@ -571,7 +605,7 @@ Each release gives here the expected values of the reference test case for its t
 
 Closed-model providers' usage data contains no data-center or region information, so 3 factors use documented defaults. Each has a defined route to replacement when better evidence becomes available.
 
-PUE = 1.45 (rung 3) is the US data-center average used in Watershed's AI emissions framework, derived from LBNL (2024) (CAIEC §5.4). Purpose-built AI campuses can be more efficient; Google discloses 1.09. Frontier providers increasingly serve requests from contracted third-party capacity, however, whose efficiency is neither published by the operator nor covered by the provider's fleet reporting. Its efficiency cannot be verified, so the calculation retains the documented default.
+PUE = 1.45 (rung 3) is the US data-center average for 2024 from LBNL's 2025 update, also used in Watershed's AI emissions framework (CAIEC §5.4). Purpose-built AI campuses can be more efficient; Google discloses 1.09. Frontier providers increasingly serve requests from contracted third-party capacity, however, whose efficiency is neither published by the operator nor covered by the provider's fleet reporting. Its efficiency cannot be verified, so the calculation retains the documented default.
 
 Grid intensity = 640 gCO₂e/kWh (rung 4) is a lifecycle factor for natural-gas generation, blended across the technology mix of behind-the-meter generation ordered for US AI data centers (CAIEC §6.4). It is about 1.6× the 410 gCO₂e/kWh US lifecycle default it replaces. Every AI provider and hyperscaler in the provider table has documented exposure to behind-the-meter gas generation serving AI capacity (CAIEC §6.4). This generation sits outside the grid mix, so published grid factors do not describe it. Providers do not disclose what share of serving load uses it. Without that share, a blended factor cannot be supported; the calculation applies the gas factor unblended.
 
@@ -614,13 +648,13 @@ dev_ratio:
 
 A provider can replace the current development ratio by disclosing its development and inference split. Generation data can similarly replace the gas factor. You can request both disclosures from your providers.
 
-Water factors use documented defaults for the same reason. On-site water uses the LBNL (2024) US data-center WUE, paired with the PUE default and used without conversion; for cooling towers LBNL's figure includes blowdown, so it errs high. Generation water uses the US annual electricity water intensity from [Electricity Maps](https://app.electricitymaps.com/docs/reference/sustainability/water-intensity): direct freshwater consumption per kWh consumed, with imports traced to the plants that generated them and net reservoir evaporation assigned to hydropower. The figure excluding hydropower is published alongside as a sensitivity, because the allocation of reservoir evaporation is debated. Embodied water has 2 factors with different boundaries. The volume factor is fab process water for the accelerator package (logic die, HBM stacks and interposer), from the foundry's reported water per wafer. The scarcity-weighted factor is the accelerator's manufacturing life-cycle result, which covers the whole supply chain, so it is not the volume multiplied by an AWARE factor. Both are amortized like embodied carbon, over 3 years at the average accelerator power in CAIEC §7.3. Neither covers the host server. The evidence ladders are:
+Water factors use documented defaults for the same reason. On-site water uses the US data-center WUE for 2024 (0.57 L/kWh of IT energy): LBNL's on-site water per kWh of total electricity multiplied by the 2024 PUE that is also the PUE default, so the two describe the same fleet and year. It is used without conversion; for cooling towers LBNL's figure includes blowdown, so it errs high. Generation water uses the US annual electricity water intensity from [Electricity Maps](https://app.electricitymaps.com/docs/reference/sustainability/water-intensity): direct freshwater consumption per kWh consumed, with imports traced to the plants that generated them and net reservoir evaporation assigned to hydropower. The figure excluding hydropower is published alongside as a sensitivity, because the allocation of reservoir evaporation is debated. Embodied water has 2 factors with different boundaries. The volume factor is fab process water for the accelerator package (logic die, HBM stacks and interposer), from the foundry's reported water per wafer. The scarcity-weighted factor is the accelerator's manufacturing life-cycle result, which covers the whole supply chain, so it is not the volume multiplied by an AWARE factor. Both are amortized like embodied carbon, over 3 years at the average accelerator power in CAIEC §7.3. Neither covers the host server. The evidence ladders are:
 
 ```
 on-site water:
   IF facility WUE disclosed           -> rung 1  site figure
   ELIF fleet WUE covers this capacity -> rung 2  provider figure
-  ELSE                                -> rung 3  LBNL default
+  ELSE                                -> rung 3  US default (LBNL)
 
 generation water:
   IF serving region disclosed         -> rung 1  Electricity Maps zone factor
@@ -661,7 +695,7 @@ Put 2 version strings on every calculated row, and a third on rows with water.
 
 | String | Format | Changes when |
 | --- | --- | --- |
-| `cleer_version` | CLEER-Text-0926 | Any change to the model factor table: new or re-benchmarked model, revised intensity or standard deviation, revised cache ratio, revised alias |
+| `cleer_version` | CLEER-Text-0926 | Any change to the model factor table: new or re-benchmarked model, revised factor, range or standard deviation, revised alias |
 | `CAIEC_version` | CAIEC-0926 | Any change to the provider factor table: a rung reassignment, a revised uplift or embodied factor, a new provider |
 | `CAIWC_version` | CAIWC-1226 | Any change to the water factors in the provider factor table |
 
