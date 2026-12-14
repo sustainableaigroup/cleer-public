@@ -30,20 +30,13 @@
   .frame{max-width:1180px; margin:0 auto; background:var(--cream); border-radius:28px;
     padding:34px 36px 30px; box-shadow:0 24px 70px rgba(3,56,69,.22), 0 2px 0 rgba(255,255,255,.5) inset;}
 
-  .head{display:flex; justify-content:space-between; align-items:center; gap:12px 20px; flex-wrap:wrap;}
+  .head{display:flex; justify-content:space-between; align-items:center; gap:12px 24px; margin-bottom:14px;}
   .logo-link{display:inline-block; line-height:0; border-radius:6px;}
-  .saig-logo{height:56px; width:auto; display:block;}
-  .head-meta{font-family:var(--mono); font-size:11.5px; color:var(--faint); line-height:1.6;
-    display:flex; flex-wrap:wrap; justify-content:flex-end; gap:2px 8px; max-width:720px;}
-  .head-meta b{color:var(--muted); font-weight:500;}
-  .head-meta .hm-sep{color:var(--line-2);}
-  .head-meta .hm-soon{color:var(--muted);}
-  .head-meta .hm-k{letter-spacing:1.4px; text-transform:uppercase; font-size:10.5px; margin-right:2px;}
-  .head-meta a{color:var(--teal); text-decoration:none; border-bottom:1px solid var(--dusty);}
-  .head-meta a:hover{color:var(--orange); border-color:var(--sand);}
+  .saig-logo{height:44px; width:auto; display:block;}
+  .head .logo-link{flex:none;}
 
   h1.title{font-family:var(--inter); font-weight:600; font-size:clamp(25px,4.1vw,39px); line-height:1.1;
-    letter-spacing:-.5px; color:var(--ocean); margin:14px 0 4px;}
+    letter-spacing:-.5px; color:var(--ocean); margin:0;}
   .mword{position:relative; display:inline-block; cursor:pointer; color:var(--mword);
     transition:color .5s ease; border:0; background:none; padding:0 2px; font:inherit; letter-spacing:inherit;}
   .mword .mw-txt{display:inline-block; transition:opacity .22s ease, transform .22s ease;}
@@ -67,29 +60,75 @@
   .mtog .soon{font-family:var(--mono); font-size:8.5px; letter-spacing:.5px; text-transform:uppercase;
     border:1px solid var(--line-2); border-radius:4px; padding:1px 4px; color:var(--faint);}
   .munit{font-family:var(--mono); font-size:11.5px; color:var(--muted);}
-  .munit b{color:var(--accent); font-weight:500; transition:color .5s ease;}
+  .munit b{color:var(--accent); font-weight:500; margin-right:5px; transition:color .5s ease;}
 
-  details.cleer-x{border:1px solid var(--line); border-radius:13px; background:var(--white); margin:0 0 18px; overflow:hidden;}
-  details.cleer-x summary{font-family:var(--inter); font-weight:600; font-size:13.5px; color:var(--teal);
-    padding:13px 16px; cursor:pointer; list-style:none; display:flex; align-items:center; justify-content:space-between;}
-  details.cleer-x summary::-webkit-details-marker{display:none;}
-  details.cleer-x summary::after{content:"+"; font-family:var(--mono); color:var(--faint); font-size:16px;}
-  details.cleer-x[open] summary::after{content:"–";}
-  .cx-body{padding:2px 18px 18px; font-family:var(--sans); font-size:12.5px; line-height:1.65; color:var(--muted); max-width:95ch;}
-  .cx-body p{margin:0 0 12px;}
-  .cx-body b{color:var(--ocean); font-weight:600;}
-  .cx-body h4{font-family:var(--mono); font-size:10px; letter-spacing:1.3px; text-transform:uppercase;
-    color:var(--teal); margin:18px 0 6px; font-weight:500;}
-  .cx-body a{color:var(--orange); text-decoration:none; border-bottom:1px solid var(--sand);}
-  .cx-body a:hover{color:var(--sunset);}
-  .cx-lead{font-size:13px; color:var(--ink); border-left:2px solid var(--accent-2); padding-left:13px;}
-
-  .work{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:14px 18px; margin-bottom:14px;
-    display:flex; gap:18px 34px; align-items:flex-start; flex-wrap:wrap;}
+  .gd-btn{display:inline-flex; align-items:center; gap:8px; font-family:var(--inter); font-weight:500; font-size:13px;
+    color:var(--teal); background:none; border:0; padding:6px 2px; cursor:pointer; transition:color .2s;}
+  .gd-btn:hover,.gd-btn:focus-visible{color:var(--orange);}
+  .gd-btn .gd-ic{width:20px; height:20px; border-radius:50%; border:1.5px solid currentColor; display:grid; place-items:center; flex:none;}
+  .gd-btn .gd-ic svg{width:9px; height:9px; transition:transform .3s;}
+  .gd-btn[aria-expanded="true"] .gd-ic svg{transform:rotate(45deg);}
+  .gd-wrap{display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s cubic-bezier(.22,1,.36,1), margin .4s;}
+  .gd-wrap.on{grid-template-rows:1fr; margin-bottom:16px;}
+  .gd-wrap > div{overflow:hidden; min-height:0;}
+  .gd-card{border:1px solid var(--line); border-radius:16px; background:var(--white); padding-top:16px;
+    opacity:0; transition:opacity .25s;}
+  .gd-wrap.on .gd-card{opacity:1; transition:opacity .3s .1s;}
+  .vpop .vsrc{display:inline-block; margin-top:6px; color:var(--faint); font-size:11px;}
+  /* How to read these numbers */
+  .gd{padding:0 20px 20px; font-family:var(--sans); color:var(--ink);}
+  .gd-top{display:flex; justify-content:space-between; align-items:flex-start; gap:12px 28px; flex-wrap:wrap;
+    padding-bottom:16px; border-bottom:1px solid var(--line);}
+  .gd-lede{margin:0; max-width:68ch; font-size:15px; line-height:1.55; color:var(--ocean);}
+  .gd-rel{display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:10.5px; letter-spacing:1.2px;
+    text-transform:uppercase; color:var(--muted); background:var(--mist); border-radius:99px; padding:7px 13px 6px; white-space:nowrap;}
+  .gd-rel b{color:var(--ocean); font-weight:500;}
+  .gd-rel i{width:7px; height:7px; border-radius:50%; background:var(--teal);}
+  .gd-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr));}
+  .gd-col{padding:16px 24px 2px; border-left:1px solid var(--line);}
+  .gd-col:first-child{padding-left:0; border-left:0;}
+  .gd-col:last-child{padding-right:0;}
+  .gd h4{font-family:var(--mono); font-size:10px; letter-spacing:1.4px; text-transform:uppercase; color:var(--teal);
+    font-weight:500; margin:0 0 12px;}
+  .gd p{margin:0; font-size:13px; line-height:1.6; color:var(--muted);}
+  .gd p + p{margin-top:8px;}
+  .gd p b{color:var(--ocean); font-weight:600;}
+  .gd-eg{display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px 14px; align-items:center; margin:2px 0 14px;}
+  .gd-eg .k{font-family:var(--mono); font-size:10px; color:var(--faint); white-space:nowrap;}
+  .gd-tr{position:relative; height:8px; border-radius:4px; background:var(--mist);}
+  .gd-bd{position:absolute; top:0; bottom:0; left:36%; width:30%; border-radius:4px; background:var(--accent-soft); transition:background .5s;}
+  .gd-tk{position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--accent); transition:background .5s;}
+  .gd-row{display:grid; grid-template-columns:minmax(0,1fr) auto; column-gap:12px; padding:9px 0; border-top:1px solid var(--line);}
+  .gd-row:first-child{border-top:0; padding-top:0;}
+  .gd-row .l,.gd-row .v,.gd-row .s{grid-column:1;}
+  .gd-row .l{font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--faint);}
+  .gd-row .v{font-family:var(--inter); font-size:14px; font-weight:500; color:var(--ocean); margin-top:2px;}
+  .gd-row .s{font-size:11.5px; color:var(--muted); margin-top:1px;}
+  .gd-row button{grid-column:2; grid-row:1 / span 3; align-self:center; font-family:var(--mono); font-size:10.5px;
+    letter-spacing:1px; text-transform:uppercase; color:var(--teal); background:var(--white); border:1px solid var(--line-2);
+    border-radius:99px; padding:7px 12px 6px; cursor:pointer; transition:color .2s,border-color .2s;}
+  .gd-row button:hover,.gd-row button:focus-visible{color:var(--orange); border-color:var(--orange);}
+  .gd-note{margin-top:10px !important; font-size:12px !important;}
+  .gd-links{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); column-gap:24px; margin-top:18px;
+    border-top:1px solid var(--line);}
+  .gd-links a{display:block; padding:13px 0 0; text-decoration:none; color:var(--teal); transition:color .2s;}
+  .gd-links a:hover,.gd-links a:focus-visible{color:var(--orange);}
+  .gd-links .t{font-family:var(--mono); font-size:11px; letter-spacing:1.3px; text-transform:uppercase; display:flex; align-items:center; gap:9px;}
+  .gd-links .t span{display:inline-block; transition:transform .2s;}
+  .gd-links a:hover .t span{transform:translate(2px,-2px);}
+  .gd-links .d{font-size:12.5px; color:var(--muted); margin-top:3px; padding-left:20px;}
+  @media (max-width:760px){
+    .gd{padding:2px 16px 16px;}
+    .gd-grid{grid-template-columns:minmax(0,1fr);}
+    .gd-col,.gd-col:first-child{padding:16px 0 2px; border-left:0;}
+    .gd-col + .gd-col{border-top:1px solid var(--line); margin-top:14px;}
+  }
+  .work{background:var(--white); border:1px solid var(--line); border-radius:16px; padding:12px 18px 11px; margin-bottom:16px;
+    display:flex; gap:14px 40px; align-items:flex-start; flex-wrap:wrap;}
   .wlrow{display:flex; align-items:center; gap:7px; position:relative; margin-bottom:8px;}
   .wlrow .wl{margin-bottom:0;}
   .wlrow .vpop b{font-weight:600;}
-  .work > .vtog{margin:0 0 0 auto; padding-top:3px;}
+  .work > .vtog{margin:0 0 0 auto; padding-top:3px; flex:0 1 330px; min-width:250px;}
   .wl{font-family:var(--mono); font-size:10px; letter-spacing:1.4px; text-transform:uppercase; color:var(--faint);
     display:block; margin-bottom:8px;}
   .useseg{display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--cream);}
@@ -100,7 +139,7 @@
   .useseg button[aria-pressed="true"]{background:var(--accent); color:#fff;}
   .useseg button:hover:not([aria-pressed="true"]){background:var(--mist); color:var(--ocean);}
   .useseg svg{width:17px; height:17px; flex:none;}
-  .vtog{position:relative; margin-top:11px;}
+  .vtog{position:relative; margin-top:6px;}
   .vrow{display:flex; align-items:center; gap:8px; position:relative;}
   .vrow + .vrow{margin-top:8px;}
   .vrow[hidden]{display:none;}
@@ -114,9 +153,10 @@
   .vinfo:hover + .vpop,.vinfo:focus + .vpop,.vpop:hover{display:block;}
   .vpop::before{content:""; position:absolute; left:0; right:0; top:-10px; height:10px;}
   .vpop a{color:#fff; text-decoration:underline;}
-  .vnote a{color:var(--accent);}
-  .vnote{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-top:6px;}
-  .slwrap{min-width:200px; flex:0 1 300px;}
+  .vnote a{color:var(--accent); white-space:nowrap;}
+  .vnote{font-family:var(--mono); font-size:10.5px; line-height:1.5; color:var(--faint); margin-top:8px;}
+  .vnote + .vnote{margin-top:3px;}
+  .slwrap{min-width:200px; flex:1 1 300px; max-width:420px;}
   .slider{width:100%; -webkit-appearance:none; appearance:none; height:4px; border-radius:3px;
     background:linear-gradient(90deg,var(--accent-2) 0%,var(--accent-2) var(--p,50%),var(--track) var(--p,50%),var(--track) 100%);
     outline:none; margin:14px 0 7px; transition:background .3s;}
@@ -127,7 +167,9 @@
   .slticks{display:flex; justify-content:space-between; font-family:var(--mono); font-size:10.5px; color:var(--faint);}
   .slticks span.on{color:var(--accent); font-weight:500;}
 
-  .ctrls{display:flex; flex-direction:column; gap:11px; margin-bottom:14px;}
+  .ctrls{display:flex; flex-direction:column; gap:11px; margin-bottom:16px; border-bottom:1px solid var(--line);}
+  .ctrls .crow{padding-bottom:0;}
+  .ctrls .crow > .grp,.ctrls .crow > .pdrop{margin-bottom:9px;}
   .pdrop{position:relative;}
   .pd-btn{display:inline-flex; align-items:center; gap:6px;}
   .pd-k{font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:var(--faint);}
@@ -149,21 +191,28 @@
   .chip:hover:not([aria-pressed="true"]){border-color:var(--line-2); color:var(--ocean);}
   .search{font-family:var(--mono); font-size:12.5px; padding:7px 12px; border:1px solid var(--line);
     border-radius:9px; background:var(--white); color:var(--ink); min-width:160px;}
-  .views{display:flex; gap:8px; margin-left:auto;}
+  .views{display:flex; gap:22px; margin-left:auto; align-self:stretch; align-items:stretch;}
   @media (max-width:520px){
     .crow{gap:10px 8px;}
     #show-grp{gap:6px;}
     #search-grp{flex:1 1 100%;}
     #search-grp .search{width:100%;}
   }
-  .vbtn2{font-family:var(--inter); font-weight:500; font-size:13.5px; background:var(--white);
-    border:1px solid var(--accent-2); color:var(--accent); border-radius:999px; padding:8px 18px; cursor:pointer;
-    transition:background .3s,border-color .3s,color .3s;}
-  .vbtn2[aria-pressed="true"]{background:var(--accent); color:#fff;}
-  .vbtn2:hover:not([aria-pressed="true"]){background:var(--accent-tint);}
+  .vbtn2{position:relative; font-family:var(--inter); font-weight:500; font-size:14.5px; background:none; border:0;
+    color:var(--muted); padding:8px 2px 10px; cursor:pointer; transition:color .25s;}
+  .vbtn2::after{content:""; position:absolute; left:0; right:0; bottom:0; height:3px; border-radius:3px 3px 0 0;
+    background:var(--accent); transform:scaleX(0); transition:transform .3s cubic-bezier(.22,1,.36,1), background .5s;}
+  .vbtn2[aria-pressed="true"]{color:var(--ocean); font-weight:600;}
+  .vbtn2[aria-pressed="true"]::after{transform:scaleX(1);}
+  .vbtn2:hover:not([aria-pressed="true"]){color:var(--ocean);}
+  .vbtn2:focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:4px;}
 
-  .listhead{display:flex; justify-content:space-between; align-items:baseline; gap:14px; flex-wrap:wrap; padding:0 4px 10px;}
-  .lt{font-family:var(--inter); font-weight:600; font-size:16px; color:var(--ocean);}
+  .listhead{display:flex; justify-content:space-between; align-items:center; gap:10px 14px; flex-wrap:wrap; padding:0 4px 10px;}
+  .lt{display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px;}
+  .lt-k{font-family:var(--mono); font-size:11px; letter-spacing:1.4px; text-transform:uppercase; color:var(--ocean);}
+  .lt-n{font-family:var(--mono); font-size:11px; color:var(--faint);}
+  .lt-q{font-family:var(--mono); font-size:10.5px; color:var(--accent); background:var(--accent-tint);
+    border-radius:99px; padding:3px 9px 2px; transition:color .5s, background .5s;}
   .sortgrp{display:flex; gap:6px; align-items:center; flex-wrap:wrap;}
   .sdrop .pd-pop{left:auto; right:0; min-width:180px;}
   .sdrop.al .pd-pop{left:0; right:auto;}
@@ -383,6 +432,9 @@
   .cta a.btn{font-family:var(--inter); font-weight:600; font-size:13.5px; text-decoration:none; color:#fff;
     background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4); border-radius:10px; padding:11px 19px; white-space:nowrap;}
   .cta a.btn:hover{background:rgba(255,255,255,.26);}
+  .cta .ck{font-family:var(--mono); font-size:10.5px; letter-spacing:1.4px; text-transform:uppercase; color:#e8ece9; opacity:.85; margin-bottom:6px;}
+  .cta a.btn .ar{display:inline-block; transition:transform .2s;}
+  .cta a.btn:hover .ar{transform:translateX(3px);}
   .lic{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin:16px 4px 0; text-align:center; line-height:1.8;}
   .lic a{color:var(--muted); text-decoration:none; border-bottom:1px solid var(--line-2);}
   .lic a:hover{color:var(--orange);}
@@ -424,7 +476,8 @@
     .det-in{grid-template-columns:1fr; gap:22px;}
     .radar,.bc{max-width:420px; margin:0 auto;}
     .work > .vtog{margin-left:0; padding-top:0;}
-    .head-meta{justify-content:flex-start;}
+    .head{flex-direction:column-reverse; align-items:flex-start; gap:14px;}
+    .saig-logo{height:36px;}
   }
   @media (max-width:520px){
     .row-head{grid-template-columns:1fr 100px; gap:9px;}
@@ -438,109 +491,6 @@
   .retry-btn{margin-top:4px;border:1px solid var(--ink);border-radius:7px;background:var(--ink);color:#fff;padding:9px 15px;font:600 13px/1 'DM Sans',sans-serif;cursor:pointer;}
   .retry-btn:hover{opacity:.86;}
   @keyframes data-spin{to{transform:rotate(360deg);}}
-    .cx-body {
-    padding: 24px;
-  }
-  
-  .cx-lead {
-    max-width: 900px;
-    margin: 0 0 22px;
-    font-size: 1.08rem;
-    line-height: 1.65;
-  }
-  
-  .cx-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0 0 26px;
-  }
-  
-  .cx-stat {
-    padding: 16px 18px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--cream);
-  }
-  
-  .cx-stat strong {
-    display: block;
-    margin-bottom: 3px;
-    color: var(--ocean);
-    font-size: 1.12rem;
-    line-height: 1.25;
-  }
-  
-  .cx-stat span {
-    color: var(--muted);
-    font-size: 0.85rem;
-    line-height: 1.35;
-  }
-  
-  .cx-sections {
-    display: grid;
-    gap: 22px;
-  }
-  
-  .cx-section h4 {
-    margin: 0 0 7px;
-    color: var(--ocean);
-    font-size: 1rem;
-  }
-  
-  .cx-section p {
-    max-width: 920px;
-    margin: 0;
-    line-height: 1.65;
-  }
-  
-  .cx-section p + p {
-    margin-top: 9px;
-  }
-  
-  .cx-source {
-    color: var(--muted);
-    font-size: 0.86rem;
-  }
-  
-  .cx-callout {
-    max-width: 920px;
-    margin-top: 12px;
-    padding: 15px 17px;
-    border-left: 4px solid var(--amber);
-    border-radius: 0 8px 8px 0;
-    background: var(--accent-tint);
-    line-height: 1.55;
-  }
-  
-  .cx-footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: 25px;
-    padding-top: 17px;
-    border-top: 1px solid var(--line);
-    font-weight: 600;
-  }
-  
-  .cx-body a {
-    color: var(--orange);
-  }
-  
-  @media (max-width: 720px) {
-    .cx-stats {
-      grid-template-columns: 1fr;
-    }
-  
-    .cx-footer {
-      display: block;
-    }
-  
-    .cx-footer a {
-      display: block;
-      margin-top: 5px;
-    }
-  }
  /* Equivalency inside expanded model card */
   .requiv {
     display: flex;
@@ -580,6 +530,9 @@
   .asm-btn .asm-k{font-size:9.5px; letter-spacing:1.3px; text-transform:uppercase; color:var(--faint);}
   .asm-btn .asm-v{font-weight:500; color:var(--accent); font-variant-numeric:tabular-nums;}
   .asm-btn .asm-u{color:var(--muted); font-size:11px;}
+  .asm-btn .asm-k,.asm-btn .asm-v,.asm-btn .asm-u{white-space:nowrap;}
+  @media (max-width:520px){ .mtog button{padding:9px 12px;}
+    .views{margin-left:0; width:100%; gap:26px;} }
   .asm-btn .asm-dot{width:7px; height:7px; border-radius:50%; background:var(--accent-2); flex:none;}
   .asm-btn .asm-dot.def{background:transparent; box-shadow:0 0 0 1px var(--line-2) inset;}
   .asm-btn svg{width:13px; height:13px; color:var(--faint); transition:transform .2s;}
@@ -629,16 +582,9 @@
 <div class="frame">
 
   <div class="head">
+    <h1 class="title">How much <button class="mword" id="mword" title="Click to switch metric"><span class="mw-txt" id="mwTxt">energy</span><span class="mw-ico">⇄</span></button> does <em style="font-style:normal">AI inference</em> use?</h1>
     <a class="logo-link" href="https://www.sustainableaigroup.com" target="_blank" rel="noopener" title="Sustainable AI Group"><svg class="saig-logo" viewBox="0 0 507.09 144.09" role="img" aria-label="Sustainable AI Group" xmlns="http://www.w3.org/2000/svg"><g id="Layer_1-2" data-name="Layer 1"><g><path fill="#c5612f" fill-rule="evenodd" d="M98.99,63.05c5.55-13.25,18.49-37.17,43.69-51.44,36.24-20.53,44.31-9.48,42.89,0-1.42,9.48-11.75,26.19-13.02,37.23-1.05,9.14-2.26,20.81-7.58,26.4-4.4,4.62-11.53,4.74-17.39,4.74h-9.85s.05.02.07.03c20.63,9.54,34.73,32.38,19.53,52.27-7.73,10.12-36.16,21.09-48.98-1.27-10.93-19.09-18.3-46.61-9.37-67.95h.01Z"/><path fill="#f4b56f" fill-rule="evenodd" d="M169.24,7.93c-2.96.59-4.98,2.67-4.49,4.64.48,1.98,3.28,3.1,6.24,2.51,2.96-.59,4.98-2.67,4.49-4.64-.48-1.98-3.27-3.1-6.24-2.51Z"/><path fill="#f4b56f" fill-rule="evenodd" d="M169.09,19.49c-1.78.8-2.63,2.65-1.91,4.14s2.76,2.05,4.53,1.26c1.78-.8,2.63-2.65,1.91-4.14-.72-1.49-2.75-2.05-4.53-1.26Z"/><path fill="#f39552" fill-rule="evenodd" d="M152.24,25.22c-6.39,1.27-10.95,4.81-10.19,7.92.76,3.11,6.55,4.6,12.94,3.33,6.39-1.27,10.95-4.81,10.19-7.92-.76-3.11-6.55-4.6-12.94-3.33Z"/><path fill="#f4b56f" fill-rule="evenodd" d="M153.72,13.94c-3.69,1.16-5.97,3.61-5.09,5.49.88,1.88,4.58,2.47,8.27,1.31,3.69-1.16,5.97-3.61,5.09-5.49-.88-1.88-4.58-2.47-8.27-1.31Z"/><path fill="#f39552" fill-rule="evenodd" d="M135.27,54.17h19.45c11.73,0,12.27-12.41,4.18-14.28-7.6-1.76-15.2,3.43-19.55,8.76-2.58,3.16-4.08,5.52-4.08,5.52Z"/><path fill="#f39552" fill-rule="evenodd" d="M108.26,73.46h32.91c21.51,0,22.35-15.74,10.03-16.72-3.88-.31-12.57-.47-16.65.63-1.98.53-4.28,1.48-6.64,3.12-6.43,4.47-19.64,12.97-19.64,12.97h0Z"/><path fill="#f39552" fill-rule="evenodd" d="M106.18,71.32l21.49-16.66s14.86-11.75,9.73-17.95c-5.14-6.2-18.71,6.51-21.81,11.46-3.1,4.95-7.9,12.57-8.67,18.26-.44,3.24-.74,4.89-.74,4.89Z"/><path fill="#f39552" fill-rule="evenodd" d="M109.39,80.95s17.33,1.83,27.16,7.53c9.83,5.7,18.07,12.65,16.3,15.59s-19.21-3.75-29.04-10.62c-9.82-6.87-14.42-12.5-14.42-12.5Z"/><path fill="#f39552" fill-rule="evenodd" d="M106.01,83.57s14.65,11.09,16.49,12.74c1.84,1.65,8.31,12.72,8.73,14.8s-1.38,5.28-7.39,1.06c-6-4.21-14.46-19.09-15.54-21.74-1.07-2.65-2.3-6.85-2.3-6.85h.01Z"/><path fill="#f39552" fill-rule="evenodd" d="M129.46,100.28s13.35,5.72,18.9,8.18c5.55,2.46,9.51,9.65,5.01,12.41-4.5,2.76-15.84-8.67-17.3-10.21-1.46-1.54-6.6-10.39-6.6-10.39h0Z"/><path fill="#f39552" fill-rule="evenodd" d="M103.98,89.94s12.22,20.51,12.95,22.99c.73,2.47,5.46,12.7,3.7,17.28-1.76,4.58-7.18-3.63-8.93-7.23-1.75-3.61-7.94-23.55-8.33-27.52-.4-3.97.63-5.51.63-5.51h-.02Z"/><path fill="#f39552" fill-rule="evenodd" d="M122.44,115.73s4.88-.43,7.78,5.59c2.91,6.02,4.46,12.48-.08,12.75-4.54.27-7.7-18.35-7.7-18.35h0Z"/><path fill="#f39552" fill-rule="evenodd" d="M132.77,116.06s1.89-1.68,4.26.48c17.12,15.64,4.1,20.07-2.01,6.75-2.99-6.53-3.12-6.54-2.26-7.23h.01Z"/><path fill="#006774" fill-rule="evenodd" d="M86.73,63.05c-5.55-13.25-18.49-37.17-43.69-51.44C6.8-8.91-1.27,2.13.15,11.61c1.42,9.48,11.75,26.19,13.02,37.23.83,7.23,1.76,16.03,4.74,22.16,4.15,8.53,11.58,8.98,20.23,8.98h9.85s-.05.02-.07.03c-20.63,9.54-34.73,32.38-19.53,52.27,7.73,10.12,36.16,21.09,48.98-1.27,10.93-19.09,18.3-46.61,9.37-67.95h-.01Z"/><g><path fill="#4b9da3" d="M58.84,85.05l-15.47,12.24c-1.04-.7-2.27-1.04-3.53-.9-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.7,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38,0,.57-.03,1.42-.14,2.7-.83,3.6-1.94.9-1.11,1.32-2.51,1.17-3.92-.04-.38-.12-.74-.23-1.1l14.57-11.53h21.11v-3.47h-22.31ZM41.85,102.88c-.31.39-.76.63-1.26.68-.5.06-.99-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.38.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37Z"/><path fill="#4b9da3" d="M79.75,93.46l-17.6.3-21.35,18.04c-.83-.35-1.72-.51-2.64-.42-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.7,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38,0,.57-.03,1.42-.14,2.7-.83,3.6-1.94.9-1.11,1.32-2.51,1.17-3.92-.07-.72-.28-1.39-.62-2.01l11.25-9.51v14.16l-4.63,4.63c-.92-.48-1.95-.68-3-.56-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.7,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38,0,.57-.03,1.42-.14,2.7-.83,3.6-1.94.9-1.11,1.32-2.51,1.17-3.92-.06-.59-.24-1.15-.48-1.68l5.71-5.71v-18.53l5.31-4.49,7.78-.13-7.38,7.39v9.91c-.79.33-1.5.84-2.05,1.52-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.7,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38,0,.57-.03,1.42-.14,2.7-.83,3.6-1.94.9-1.11,1.32-2.51,1.17-3.92-.14-1.42-.83-2.7-1.94-3.59-.59-.48-1.27-.81-1.99-1.01v-8.21l12.43-12.45ZM49.05,129.36c-.31.39-.76.63-1.26.68-.5.06-.99-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.38ZM40.18,117.89c-.31.39-.76.63-1.26.68-.5.06-.98-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.38.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37ZM67.8,119.08c.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68-.49.06-.98-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.38.31-.39.76-.63,1.25-.67h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26Z"/><path fill="#4b9da3" d="M35.02,73.91c1.42-.14,2.7-.83,3.6-1.94.41-.5.7-1.07.9-1.66h14.82l9.82,9.83h16.78v-3.47h-15.34l-9.82-9.83h-3.25l-13.4-15.24h-6.01c-.33-.89-.87-1.69-1.63-2.3-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38-.01.57-.03,1.42-.14,2.7-.83,3.6-1.94.43-.53.73-1.12.93-1.74h4.36l10.35,11.77h-8.41c-.32-.92-.88-1.75-1.66-2.38-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38,0,.57-.03ZM29.57,54.62c-.31.39-.76.63-1.26.68-.5.05-.99-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37ZM33.29,70.05c-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68-.49.05-.99-.09-1.37-.41Z"/><path fill="#4b9da3" d="M24.77,36.21l7.98,8.65h6.01v-1.72h.27v-14.84l-9.66-10.3c.38-.85.55-1.78.45-2.72-.14-1.42-.83-2.7-1.94-3.6-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38-.01.57-.03.69-.07,1.35-.27,1.94-.59l8.56,9.13v11.72h-1.29l-7.12-7.72c.39-.85.56-1.79.46-2.74-.14-1.42-.83-2.7-1.94-3.6-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38-.01.57-.03.68-.07,1.33-.27,1.92-.58ZM23.33,17.27c-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68-.49.05-.99-.09-1.37-.41ZM21.11,32.93c-.39-.31-.63-.76-.68-1.26-.05-.5.09-.98.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68-.5.05-.99-.09-1.37-.41Z"/><path fill="#4b9da3" d="M43.35,32.84c.5.4,1.05.71,1.64.91l-.02,14,22.7,24.27h13.04v-3.47h-5.88v-9.31l-12.04-13.06c.5-.94.72-2,.6-3.07-.14-1.42-.83-2.7-1.94-3.6-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6.96.78,2.14,1.2,3.35,1.2.19,0,.38-.01.57-.03.56-.06,1.1-.22,1.6-.44l11.13,12.07v7.96h-2.19l-20.74-22.17.02-12.64c.93-.32,1.77-.88,2.41-1.67.9-1.11,1.32-2.51,1.17-3.92-.14-1.42-.83-2.7-1.94-3.6-1.11-.9-2.5-1.31-3.92-1.17-1.42.14-2.69.83-3.59,1.94-.9,1.11-1.32,2.51-1.17,3.92.14,1.42.83,2.69,1.94,3.6ZM58.28,45.51c-.49.05-.99-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68ZM45.27,27.51c.31-.39.76-.63,1.25-.68h0c.07,0,.13-.01.2-.01.43,0,.84.15,1.17.42.39.31.63.76.68,1.26.05.5-.09.99-.41,1.37-.31.39-.76.63-1.26.68-.5.05-.99-.09-1.37-.41-.39-.31-.63-.76-.68-1.26-.05-.5.09-.99.41-1.37Z"/></g><path fill="#006774" fill-rule="evenodd" d="M90.49,46.94l-1.57-2.61c-3.9-6.48-8.13-12.23-12.68-17.64-4.57-5.43-9.52-10.58-14.81-15.8l3.25-3.31c5.35,5.27,10.38,10.51,15.1,16.13,3.81,4.52,7.38,9.25,10.7,14.38v8.86h.01Z"/><path fill="#006774" fill-rule="evenodd" d="M95.16,46.94l1.57-2.61c3.9-6.48,8.13-12.23,12.68-17.64,4.57-5.43,9.52-10.58,14.81-15.8l-3.25-3.31c-5.35,5.27-10.38,10.51-15.1,16.13-3.81,4.52-7.38,9.25-10.7,14.38v8.86h0Z"/><path fill="#006774" d="M218.38,73.31c-4.27,0-7.6-1.01-9.99-3.02-2.37-2.02-3.56-4.84-3.56-8.47h6.65c.04,1.84.68,3.27,1.9,4.3,1.22,1.02,2.9,1.52,5.04,1.52,1.91,0,3.45-.39,4.61-1.16,1.17-.78,1.75-1.81,1.75-3.11,0-1.08-.47-1.95-1.41-2.62-.93-.67-2.45-1.24-4.57-1.7l-3.52-.76c-6.54-1.42-9.81-4.51-9.81-9.27,0-2.03.53-3.8,1.59-5.31,1.06-1.52,2.54-2.71,4.44-3.56s4.11-1.28,6.65-1.28c3.84,0,6.88.96,9.12,2.87,2.26,1.91,3.43,4.55,3.54,7.91h-6.45c-.12-1.58-.73-2.83-1.84-3.74-1.1-.91-2.55-1.37-4.35-1.37s-3.1.39-4.19,1.16c-1.07.78-1.61,1.77-1.61,2.98,0,1.03.45,1.86,1.34,2.49.9.63,2.37,1.16,4.41,1.61l3.2.69c3.55.76,6.15,1.9,7.79,3.43,1.66,1.51,2.49,3.52,2.49,6.03,0,3.21-1.18,5.75-3.54,7.62-2.36,1.85-5.59,2.78-9.7,2.78l.02-.02Z"/><path fill="#006774" d="M243.83,73.27c-2.52,0-4.54-.81-6.05-2.42-1.51-1.63-2.26-3.93-2.26-6.92v-14.8h6.61v13.6c0,1.58.37,2.79,1.12,3.63.76.82,1.84,1.23,3.23,1.23s2.47-.43,3.34-1.28c.87-.85,1.3-2.19,1.3-4.03v-13.15h6.59v23.65h-6.47v-3.72c-.81,1.34-1.81,2.38-3.02,3.11-1.21.73-2.67,1.1-4.37,1.1h-.02Z"/><path fill="#006774" d="M272.23,73.36c-3.08,0-5.62-.7-7.64-2.11-2-1.4-3.11-3.37-3.32-5.91h6.49c.12,1.03.55,1.84,1.3,2.42.75.58,1.76.87,3.05.87s2.19-.23,2.89-.69,1.05-1.06,1.05-1.79c0-.63-.28-1.13-.83-1.5-.54-.39-1.28-.68-2.24-.87l-4.14-.81c-4.69-.9-7.03-3.2-7.03-6.9,0-2.24.9-4.04,2.71-5.4,1.81-1.36,4.25-2.04,7.32-2.04s5.53.72,7.39,2.15c1.87,1.43,2.83,3.38,2.89,5.85h-6.11c-.02-.94-.4-1.72-1.14-2.35-.73-.64-1.68-.96-2.84-.96s-2.02.25-2.67.74c-.64.48-.96,1.07-.96,1.77,0,.61.25,1.11.74,1.5.51.39,1.22.68,2.13.87l4.48.87c2.39.46,4.14,1.22,5.26,2.28,1.14,1.05,1.7,2.44,1.7,4.19,0,1.57-.45,2.94-1.34,4.12-.88,1.16-2.11,2.08-3.7,2.73-1.57.64-3.38.96-5.44.96h0Z"/><path fill="#006774" d="M300.31,49.13v5.17h-4.84v11.18c0,.81.16,1.37.47,1.68.33.3.94.45,1.84.45h2.53v5.17h-3.85c-2.6,0-4.52-.51-5.76-1.52-1.23-1.02-1.84-2.6-1.84-4.75v-12.21h-4.08v-5.17h4.08v-6.45h6.61v6.45h4.84Z"/><path fill="#006774" d="M311.33,73.18c-2.36,0-4.31-.59-5.85-1.77-1.52-1.18-2.28-2.95-2.28-5.31,0-1.78.42-3.17,1.28-4.17.85-1.02,1.98-1.75,3.38-2.22,1.4-.46,2.93-.77,4.57-.92,2.16-.22,3.68-.45,4.55-.67.87-.22,1.3-.72,1.3-1.48v-.16c0-.87-.34-1.58-1.03-2.13s-1.64-.83-2.84-.83-2.22.28-2.98.85c-.76.57-1.18,1.31-1.26,2.22h-6.2c.15-2.43,1.15-4.37,3-5.8,1.85-1.45,4.4-2.17,7.64-2.17s5.75.72,7.53,2.17c1.78,1.43,2.66,3.41,2.66,5.94v16.04h-6.45v-3.34h-.09c-.63,1.15-1.49,2.06-2.58,2.73-1.09.67-2.54,1.01-4.35,1.01h0ZM313.17,68.59c1.58,0,2.84-.42,3.76-1.25.93-.85,1.39-1.92,1.39-3.2v-2.37c-.37.21-.99.4-1.86.58-.87.16-1.83.33-2.89.49-1.14.18-2.1.51-2.89.99-.78.46-1.16,1.16-1.16,2.11,0,.84.33,1.49.99,1.97.67.46,1.56.69,2.67.69h0Z"/><path fill="#006774" d="M329.45,72.78v-23.65h6.61v23.65h-6.61ZM332.75,46.15c-1.09,0-1.99-.33-2.71-.99-.72-.67-1.08-1.52-1.08-2.53s.36-1.85,1.08-2.51c.72-.67,1.62-1.01,2.71-1.01s1.97.34,2.69,1.01c.72.66,1.08,1.49,1.08,2.51s-.36,1.86-1.08,2.53c-.72.66-1.61.99-2.69.99Z"/><path fill="#006774" d="M347.35,59.63v13.15h-6.61v-23.65h6.5v3.72c.81-1.34,1.81-2.38,3.02-3.11s2.67-1.1,4.37-1.1c2.51,0,4.52.81,6.02,2.44,1.51,1.61,2.26,3.91,2.26,6.9v14.8h-6.58v-13.6c0-1.58-.38-2.78-1.14-3.61-.76-.84-1.83-1.25-3.2-1.25s-2.47.43-3.34,1.28c-.87.85-1.3,2.19-1.3,4.03Z"/><path fill="#006774" d="M374.85,73.18c-2.36,0-4.31-.59-5.85-1.77-1.52-1.18-2.28-2.95-2.28-5.31,0-1.78.42-3.17,1.28-4.17.85-1.02,1.98-1.75,3.38-2.22,1.4-.46,2.93-.77,4.57-.92,2.17-.22,3.68-.45,4.55-.67.87-.22,1.3-.72,1.3-1.48v-.16c0-.87-.34-1.58-1.03-2.13s-1.64-.83-2.84-.83-2.22.28-2.98.85-1.18,1.31-1.26,2.22h-6.2c.15-2.43,1.15-4.37,3-5.8,1.85-1.45,4.4-2.17,7.64-2.17s5.75.72,7.53,2.17c1.78,1.43,2.67,3.41,2.67,5.94v16.04h-6.45v-3.34h-.09c-.63,1.15-1.49,2.06-2.58,2.73-1.09.67-2.54,1.01-4.35,1.01h-.01ZM376.69,68.59c1.58,0,2.84-.42,3.76-1.25.93-.85,1.39-1.92,1.39-3.2v-2.37c-.37.21-.99.4-1.86.58-.87.16-1.83.33-2.89.49-1.14.18-2.1.51-2.89.99-.78.46-1.16,1.16-1.16,2.11,0,.84.33,1.49.98,1.97.67.46,1.56.69,2.67.69h0Z"/><path fill="#006774" d="M406.52,73.27c-1.55,0-2.94-.34-4.17-1.03-1.21-.69-2.16-1.72-2.84-3.09h-.02v3.63h-6.52v-33.37h6.61v12.99h.02c.76-1.27,1.72-2.21,2.89-2.82,1.18-.63,2.54-.94,4.08-.94,2.02,0,3.79.52,5.31,1.57,1.54,1.03,2.73,2.47,3.58,4.32.87,1.85,1.3,3.99,1.3,6.41s-.43,4.62-1.28,6.47-2.05,3.29-3.58,4.32c-1.52,1.03-3.32,1.55-5.38,1.55h0ZM404.82,67.89c1.6,0,2.88-.6,3.83-1.81.97-1.22,1.46-2.94,1.46-5.15s-.49-3.92-1.46-5.13c-.96-1.22-2.23-1.84-3.83-1.84s-3.02.63-4.03,1.9c-1.02,1.27-1.52,2.96-1.52,5.06s.51,3.82,1.52,5.08c1.02,1.25,2.36,1.88,4.03,1.88h0Z"/><path fill="#006774" d="M427,39.4v33.37h-6.61v-33.37h6.61Z"/><path fill="#006774" d="M442.47,73.31c-2.39,0-4.47-.53-6.25-1.59-1.76-1.06-3.14-2.52-4.12-4.37-.97-1.87-1.46-3.99-1.46-6.38s.49-4.54,1.48-6.41c1-1.87,2.37-3.33,4.12-4.39,1.75-1.06,3.75-1.59,6-1.59s4.36.52,6.09,1.57c1.75,1.03,3.11,2.47,4.08,4.32.99,1.84,1.48,3.96,1.48,6.36v1.77h-16.82c.06,1.75.58,3.14,1.55,4.19s2.32,1.57,4.05,1.57c1.28,0,2.35-.28,3.2-.83.87-.55,1.45-1.28,1.75-2.19h6.02c-.28,1.57-.95,2.95-1.99,4.14-1.05,1.19-2.36,2.14-3.94,2.82-1.58.67-3.33,1.01-5.24,1.01ZM437.12,58.4h10.55c-.16-1.48-.72-2.64-1.66-3.49-.93-.87-2.14-1.3-3.63-1.3s-2.68.43-3.61,1.3c-.93.85-1.48,2.02-1.66,3.49h.01Z"/><path fill="#006774" d="M465.16,72.78l11.71-33.37h8.87l11.71,33.37h-7.64l-2.33-7.28h-12.48l-2.42,7.28h-7.44.02ZM476.88,59.99h8.82l-1.12-3.45c-.52-1.7-1.05-3.43-1.57-5.2-.52-1.76-1.08-3.68-1.68-5.76-.6,2.08-1.17,3.99-1.7,5.76-.54,1.76-1.07,3.49-1.61,5.2l-1.14,3.45Z"/><path fill="#006774" d="M507.09,39.4v33.37h-6.9v-33.37h6.9Z"/><path fill="#c55f30" d="M220.56,120.7c-3.15,0-5.92-.72-8.31-2.15s-4.25-3.44-5.58-6.03c-1.33-2.58-1.99-5.59-1.99-9.03s.69-6.61,2.06-9.18c1.37-2.58,3.25-4.57,5.62-5.96,2.39-1.4,5.08-2.11,8.09-2.11,2.55,0,4.88.49,6.99,1.48,2.12.99,3.86,2.36,5.22,4.12,1.36,1.75,2.18,3.79,2.46,6.11h-6.99c-.37-1.7-1.22-3.06-2.53-4.08-1.3-1.03-2.95-1.55-4.95-1.55-2.81,0-5.02,1-6.63,3-1.6,2-2.4,4.72-2.4,8.15s.81,6.13,2.42,8.13c1.63,1.99,3.86,2.98,6.7,2.98,2.3,0,4.17-.63,5.62-1.9,1.46-1.28,2.21-2.96,2.24-5.04h-7.28v-5.24h14.02v4.25c0,2.76-.63,5.2-1.9,7.3-1.26,2.1-2.99,3.75-5.22,4.95-2.23,1.18-4.78,1.77-7.66,1.77v.03Z"/><path fill="#c55f30" d="M239.37,120.17v-23.65h6.36v4.03h.07c.43-1.42,1.11-2.47,2.04-3.16.93-.69,2.17-1.03,3.74-1.03.39,0,.74,0,1.05.02.33,0,.63.02.89.02v5.62c-.24-.01-.63-.04-1.19-.07-.55-.03-1.1-.04-1.66-.04-1.36,0-2.49.46-3.38,1.39-.88.93-1.32,2.28-1.32,4.05v12.81h-6.61.01Z"/><path fill="#c55f30" d="M267.23,120.7c-2.39,0-4.49-.51-6.29-1.55-1.79-1.03-3.2-2.46-4.21-4.3-1-1.85-1.5-4.02-1.5-6.5s.5-4.64,1.5-6.5c1.02-1.85,2.42-3.29,4.21-4.32,1.81-1.05,3.9-1.57,6.29-1.57s4.5.52,6.29,1.57c1.81,1.03,3.21,2.47,4.21,4.32,1.02,1.85,1.52,4.02,1.52,6.5s-.51,4.62-1.52,6.47c-1,1.85-2.4,3.29-4.21,4.32-1.79,1.03-3.89,1.55-6.29,1.55h0ZM267.23,115.35c1.61,0,2.91-.61,3.9-1.84.99-1.24,1.48-2.96,1.48-5.15s-.49-3.93-1.48-5.17c-.99-1.24-2.29-1.86-3.9-1.86s-2.89.62-3.88,1.86c-.99,1.24-1.48,2.96-1.48,5.17s.49,3.91,1.48,5.15c.99,1.22,2.28,1.84,3.88,1.84Z"/><path fill="#c55f30" d="M291.22,120.66c-2.52,0-4.54-.81-6.05-2.42-1.51-1.63-2.26-3.93-2.26-6.92v-14.81h6.61v13.6c0,1.58.37,2.79,1.12,3.63.76.82,1.84,1.23,3.22,1.23s2.47-.43,3.34-1.28c.87-.85,1.3-2.19,1.3-4.03v-13.15h6.58v23.65h-6.47v-3.72c-.81,1.34-1.81,2.38-3.02,3.11-1.21.73-2.66,1.1-4.37,1.1h0Z"/><path fill="#c55f30" d="M309.79,129.53v-33.01h6.52v3.2h.07c.73-1.22,1.69-2.14,2.89-2.75,1.21-.63,2.58-.94,4.12-.94,2.02,0,3.79.52,5.31,1.57,1.54,1.03,2.73,2.47,3.58,4.32.87,1.85,1.3,3.99,1.3,6.4s-.43,4.62-1.28,6.47-2.05,3.29-3.58,4.32c-1.52,1.03-3.32,1.55-5.38,1.55-3.21,0-5.5-1.34-6.88-4.03h-.07v12.9h-6.61,0ZM321.64,115.28c1.6,0,2.87-.6,3.83-1.81.97-1.22,1.46-2.94,1.46-5.15s-.49-3.92-1.46-5.13c-.96-1.22-2.23-1.84-3.83-1.84s-3.02.63-4.03,1.9c-1.02,1.27-1.52,2.96-1.52,5.06s.51,3.82,1.52,5.08c1.02,1.25,2.36,1.88,4.03,1.88h0Z"/></g></g></svg></a>
-    <div class="head-meta">
-      <span class="hm-k">Reports</span>
-      <a id="lnkEnergy" href="https://reports.sustainableaigroup.com/CLEER-Tech-Report" target="_blank" rel="noopener noreferrer" title="CLEER-Text-0926: energy estimation">Energy ↗</a><span class="hm-sep">·</span>
-      <a id="lnkCarbon" href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer" title="CAIEC-0926: Closed AI Emissions Calculation">Carbon ↗</a><span class="hm-sep">·</span>
-      <span id="lnkWater" class="hm-soon" title="CAIWC: Closed AI Water Calculation, coming soon">Water (soon)</span>
-    </div>
   </div>
-
-  <h1 class="title">How much <button class="mword" id="mword" title="Click to switch metric"><span class="mw-txt" id="mwTxt">energy</span><span class="mw-ico">⇄</span></button> does <em style="font-style:normal">AI inference</em> use?</h1>
 
   <div class="mrow">
     <div class="mtog" id="mtog" role="group" aria-label="Metric">
@@ -647,99 +593,41 @@
       <button disabled aria-disabled="true"><span class="md" style="background:#55BAC0"></span>Water<span class="soon">soon</span></button>
     </div>
     <span class="munit" id="munit"></span>
+    <button class="gd-btn" id="gdBtn" type="button" aria-expanded="false" aria-controls="guide"><span class="gd-ic" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>How to read these numbers</button>
     <div class="assume" id="assume">
       <button class="asm-btn" id="asmBtn" type="button" aria-expanded="false" aria-controls="asmPop"></button>
       <div class="asm-pop" id="asmPop" role="dialog" aria-label="Adjust assumption"></div>
     </div>
   </div>
 
-  <details class="cleer-x">
-  <summary>How to interpret this dashboard</summary>
-
-  <div class="cx-body">
-    <p class="cx-lead">
-      This dashboard applies <b>CLEER</b>, a new approach for estimating the
-      environmental impact of closed AI models. It combines peer-reviewed
-      research, large-scale empirical testing, and practical application to
-      corporate emissions inventories.
-    </p>
-
-    <div class="cx-stats" aria-label="CLEER testing coverage">
-      <div class="cx-stat">
-        <strong>2,400+</strong>
-        <span>test runs</span>
-      </div>
-
-      <div class="cx-stat">
-        <strong>425 million+</strong>
-        <span>tokens</span>
-      </div>
-
-      <div class="cx-stat">
-        <strong>Largest to date</strong>
-        <span>production-representative open-model energy test</span>
-      </div>
+  <div class="gd-wrap" id="guide" role="region" aria-label="How to read these numbers"><div><div class="gd-card">
+  <div class="gd">
+    <div class="gd-top">
+      <p class="gd-lede" id="gdLede"></p>
+      <span class="gd-rel" id="gdRelWrap" hidden><i aria-hidden="true"></i>Current release <b id="gdRel"></b></span>
     </div>
-
-    <div class="cx-sections">
-      <section class="cx-section">
-        <h4>How CLEER works</h4>
-        <p>
-          <b>CLEER</b> (Closed-model Latent Energy Estimation Range) estimates
-          per-token energy for models that cannot be measured directly. It
-          benchmarks open models on known hardware, matches proprietary models
-          to the closest proxies based on observed performance, and projects
-          their energy use onto measured power curves.
-          <a href="https://reports.sustainableaigroup.com/CLEER-Tech-Report" target="_blank" rel="noopener noreferrer">Technical Report →</a>
-        </p>
+    <div class="gd-grid">
+      <section class="gd-col">
+        <h4>Reading a result</h4>
+        <div class="gd-eg" aria-hidden="true">
+          <span class="k">closed model</span><span class="gd-tr"><span class="gd-bd"></span><span class="gd-tk" style="left:50%"></span></span>
+          <span class="k">open model</span><span class="gd-tr"><span class="gd-tk" style="left:44%"></span></span>
+        </div>
+        <p><span id="rangeNote"></span> Open models are measured directly, so they show a single tick and no range.</p>
       </section>
-
-      <section class="cx-section">
-        <h4>What the comparisons show</h4>
-        <p>
-          The dashboard translates per-token estimates into representative
-          <b>chat</b> and <b>agentic</b> sessions derived from public production
-          datasets. By default every model receives the same token workload, so
-          differences primarily reflect energy intensity rather than how verbose
-          each model tends to be. Turn on <b>Adjust for verbosity</b>
-          to scale each model's output tokens by how many it generates per task on
-          Artificial Analysis benchmarks; models without that data are hidden.
-          Turn on <b>Include development</b> to add each session's share of the
-          provider's training, research and experimentation, using the development ratio in
-          the <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Emissions Calculation</a>
-          (see <a href="https://reports.sustainableaigroup.com/beyond-inference/" target="_blank" rel="noopener noreferrer">Beyond Inference</a>).
-        </p>
-        <p id="rangeNote">
-          Each figure is an estimate with a range of one standard deviation, shown as the shaded band; open the
-          model to see the range's ends. Open models are measured directly, so they have a single tick marked
-          "measured" and no range.
-        </p>
-        <p class="cx-source">
-          Workload sources: ShareChat conversations, Qwen serving traces,
-          and AgentX coding-agent sessions.
-        </p>
+      <section class="gd-col">
+        <h4>Comparing models</h4>
+        <p id="gdCmp"></p>
       </section>
-
-      <section class="cx-section">
-        <h4>From energy to emissions</h4>
-        <p>
-          Results include accelerator and host-server energy,
-          idle capacity, cooling and power distribution, and
-          embodied emissions from hardware and data center construction.
-       
-          <b>Scenario default:</b> behind-the-meter gas generation at
-          <b>640 gCO₂e/kWh</b>, combined with US-average data center assumptions for PUE (1.45). Both values can be toggled in the dashboard.
-          Learn more: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Emissions Calculation →</a>
-        </p>
+      <section class="gd-col">
+        <h4>Assumptions in this view</h4>
+        <div id="gdAsm"></div>
+        <p class="gd-note" id="gdNote" hidden></p>
       </section>
     </div>
-
-    <div class="cx-footer">
-      <span>Need model-specific per-token factors for an inventory?</span>
-      <a href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Contact us →</a>
-    </div>
+    <nav class="gd-links" id="gdLinks" aria-label="Methods and reports"></nav>
   </div>
-</details>
+  </div></div></div>
   <div class="work">
     <div>
       <span class="wl">Use case</span>
@@ -751,7 +639,7 @@
     <div class="slwrap">
       <div class="wlrow"><span class="wl">Session size</span>
         <span class="vinfo" tabindex="0" role="button" aria-label="About this session" aria-describedby="spop">i</span>
-        <div class="vpop" id="spop" role="tooltip"><b id="wd1"></b><br><span id="wd2"></span></div>
+        <div class="vpop" id="spop" role="tooltip"><b id="wd1"></b><br><span id="wd2"></span><br><span class="vsrc">Built from ShareChat conversations, Qwen serving traces and AgentX coding-agent sessions.</span></div>
       </div>
       <input class="slider" id="tierSlider" type="range" min="0" max="2" step="1" value="1" aria-label="Session size" />
       <div class="slticks" id="slticks"><span>light</span><span>typical</span><span>heavy</span></div>
@@ -768,7 +656,7 @@
           <div class="vpop" id="dpop" role="tooltip">Serving a request is only part of the energy behind a model. Providers also spend compute on training, research, experiments and evaluation. Turn this on to add each session's share of that development, allocated by tokens (Emissions Calculation §9). Development accelerator energy is <b><span class="dratio">1.6</span>×</b> serving accelerator energy, from Anthropic's audited 2025 compute costs, applied to every provider. Open models get the same ratio so all models compare on one basis. Development holds no idle capacity in reserve, so totals rise by somewhat less than the ratio suggests. The ratio is based on spending, not energy, so it is more likely to understate development than overstate it. <a href="https://reports.sustainableaigroup.com/beyond-inference/" target="_blank" rel="noopener noreferrer">Beyond Inference →</a></div>
         </div>
         <div class="vnote" id="vnote" hidden></div>
-        <div class="vnote" id="dnote" hidden>Includes model development: ×<span class="dratio">1.6</span> development ratio · <a href="https://reports.sustainableaigroup.com/beyond-inference/" target="_blank" rel="noopener noreferrer">Beyond Inference →</a></div>
+        <div class="vnote" id="dnote" hidden>Includes model development at ×<span class="dratio">1.6</span>. Source: <a href="https://reports.sustainableaigroup.com/beyond-inference/" target="_blank" rel="noopener noreferrer">Beyond Inference →</a></div>
       </div>
 
   </div>
@@ -784,7 +672,7 @@
         <button class="chip" id="showOpen" aria-pressed="true">Open</button>
       </div>
       <div class="grp" id="search-grp"><input class="search" id="search" type="text" placeholder="search models…" aria-label="Search models" /></div>
-      <div class="views">
+      <div class="views" role="group" aria-label="View">
         <button class="vbtn2" id="vList" aria-pressed="true">Models</button>
         <button class="vbtn2" id="vChart" aria-pressed="false">Chart</button>
         <button class="vbtn2" id="vCmp" aria-pressed="false">Compare ⇄</button>
@@ -796,15 +684,16 @@
 
   <div class="cta">
     <div>
+      <div class="ck">Licensed</div>
       <div class="ct">CLEER Factors: granular data for integration</div>
       <div class="cs">Model-specific intensity factors for carbon accounting platforms and engineering telemetry, updated as new models are released.</div>
     </div>
-    <a class="btn" href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Reach out →</a>
+    <a class="btn" href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Reach out <span class="ar" aria-hidden="true">→</span></a>
   </div>
 
   <p class="lic">
-    Data <span id="dataVersions">CLEER-Text-0926 · CAIEC-0926</span>, updated <span id="dataUpdated">29 Sept 2026</span> · Dashboard updated <span id="lastUpdated">Loading…</span> · <a href="https://www.sustainableaigroup.com/cleerlaunch#acknowledgements" target="_blank" rel="noopener noreferrer">Acknowledgements</a> · <a class="gh" href="https://github.com/sustainableaigroup/cleer-public" target="_blank" rel="noopener noreferrer" aria-label="CLEER data and code on GitHub" title="Data and code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><br>
-    Documentation <a href="https://github.com/sustainableaigroup/CLEER-Tech-Report/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CC BY 4.0</a> · Data <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/data/LICENSE" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a> · Code <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a><br>
+    Data <span id="dataVersions">CLEER-Text-0926 and CAIEC-0926</span>, updated <span id="dataUpdated">29 Sept 2026</span>. Dashboard updated <span id="lastUpdated">Loading…</span>. <a href="https://www.sustainableaigroup.com/cleerlaunch#acknowledgements" target="_blank" rel="noopener noreferrer">Acknowledgements</a> <a class="gh" href="https://github.com/sustainableaigroup/cleer-public" target="_blank" rel="noopener noreferrer" aria-label="CLEER data and code on GitHub" title="Data and code on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><br>
+    Licenses: documentation <a href="https://github.com/sustainableaigroup/CLEER-Tech-Report/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>, data <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/data/LICENSE" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>, code <a href="https://github.com/sustainableaigroup/cleer-public/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache-2.0</a>.<br>
     Figures may be reused with attribution for non-commercial purposes. Use of this dashboard is subject to our <a href="https://sustainableaigroup.com/cleer_tos" target="_blank" rel="noopener noreferrer">Terms of Service</a>.
   </p>
 
@@ -959,15 +848,10 @@ async function loadData(){
     const dataUpd=document.getElementById("dataUpdated");
     if(dataUpd&&DB.dataUpdated) dataUpd.textContent=formatShortDate(DB.dataUpdated);
     const meth=DB.methodology||{};
-    if(meth.engine) $("#lnkEnergy").title=meth.engine+": energy estimation";
-    if(meth.accounting) $("#lnkCarbon").title=meth.accounting+": Closed AI Emissions Calculation";
-    if(meth.water){const w=$("#lnkWater"), a=document.createElement("a");
-      a.id="lnkWater"; a.href="https://reports.sustainableaigroup.com/ai-water/"; a.target="_blank"; a.rel="noopener noreferrer";
-      a.title=meth.water+": Closed AI Water Calculation"; a.textContent="Water ↗"; w.replaceWith(a);}
-    $("#dataVersions").textContent=[meth.engine||"CLEER-Text-0926",meth.accounting||"CAIEC-0926",meth.water].filter(Boolean).join(" · ");
+    $("#dataVersions").textContent=[meth.engine||"CLEER-Text-0926",meth.accounting||"CAIEC-0926",meth.water].filter(Boolean).reduce((t,v,i,a)=>t+(i?(i===a.length-1?" and ":", "):"")+v,"");
     if(DB.uncertainty){
       if(DB.uncertainty.range_label) RANGE_LABEL=DB.uncertainty.range_label;
-      if(DB.uncertainty.description) $("#rangeNote").textContent=DB.uncertainty.description;
+      if(DB.uncertainty.description) RANGE_NOTE=DB.uncertainty.description;
     }
     const vt=document.getElementById("vtog");
     if(vt) vt.hidden=!VMODELS.length;
@@ -1031,7 +915,7 @@ function equivalenceHTML(value) {
 
     return `<span class="requiv" aria-hidden="true">
       <span class="requiv-main">≈ ${fmtEquiv(seconds)} seconds of air-fryer use</span>
-      <span class="requiv-note">estimate · assumes a 1,500 W air fryer</span>
+      <span class="requiv-note">Estimate for a 1,500 W air fryer</span>
     </span>`;
   }
 
@@ -1039,7 +923,7 @@ function equivalenceHTML(value) {
 
   return `<span class="requiv" aria-hidden="true">
     <span class="requiv-main">≈ ${fmtEquiv(meters)} meters driven by an average gasoline car</span>
-    <span class="requiv-note">estimate · EPA factor of 393 gCO₂e per mile</span>
+    <span class="requiv-note">Estimate using the EPA factor of 393 gCO₂e per mile</span>
   </span>`;
 } 
 const wkey=()=>state.uc+"."+state.tier;
@@ -1052,7 +936,7 @@ const relNum=r=>{if(!r)return null; const[y,mo]=String(r).split("-").map(Number)
    Carbon  : operational = facility energy × grid intensity; embodied + construction are unchanged.
    SDs and ranges keep their size relative to the estimate.                                                        */
 const ASM={pue:1.45, ci:640};
-let RANGE_LABEL="1 SD";                           // from the data's uncertainty block when present                     // overwritten by detectDefaults()
+let RANGE_LABEL="1 SD", RANGE_NOTE="";                           // from the data's uncertainty block when present                     // overwritten by detectDefaults()
 function detectDefaults(){
   for(const m of MODELS) for(const r of Object.values(m.results)){
     const it=r.ec[0]+r.ec[1]+r.ec[2], e=it+r.ec[3];
@@ -1105,11 +989,12 @@ function render(){
   const k=M();
   document.body.className=k.cls;
   $("#mwTxt").textContent=k.word;
-  $("#munit").innerHTML=`<b>${k.unit}</b> · ${k.unitTxt}`;
+  $("#munit").innerHTML=`<b>${k.unit}</b>${k.unitTxt}`;
   renderAsmButton();
+  renderGuide();
   document.querySelectorAll("#mtog button[data-metric]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.metric===state.metric));
   const w=WL[wkey()];
-  $("#wd1").textContent=`${w.use_case} · ${w.tier.toLowerCase()}`;
+  $("#wd1").textContent=`${w.use_case}, ${w.tier.toLowerCase()}`;
   $("#wd2").textContent=w.desc;
   const i=TIERS.indexOf(state.tier);
   $("#tierSlider").style.setProperty("--p",(i/2*100)+"%");
@@ -1131,13 +1016,14 @@ function renderList(){
   list.forEach(m=>{const x=val(m); c=Math.max(c,x.hi??x.v);}); c*=1.04;
   const U=M().unit;
   const KEYS=[["value",U],["cost","cost"],["intel","performance"],["release","release date"],["name","name"]];
-  const HEAD={value:"ranked by "+state.metric,cost:"ranked by cost",intel:"ranked by performance",
-    release:"by release date",name:"by name"};
+  const HEAD={value:"Ranked by "+state.metric,cost:"Ranked by cost",intel:"Ranked by performance",
+    release:"By release date",name:"By name"};
   const arrow=state.sortDir==="asc"?"↑":"↓";
   const DIRL={value:["Highest first","Lowest first"],cost:["Highest first","Lowest first"],
     intel:["Highest first","Lowest first"],release:["Newest first","Oldest first"],name:["Z–A","A–Z"]};
   view.innerHTML=`<div class="listhead">
-      <span class="lt">Models, ${HEAD[state.sortKey]}${state.verb?" · verbosity-adjusted":""}${state.dev?" · incl. model development":""}</span>
+      <span class="lt"><span class="lt-k">${HEAD[state.sortKey]}</span><span class="lt-n">${list.length} model${list.length===1?"":"s"}</span>${
+        [state.verb&&"verbosity-adjusted",state.dev&&"incl. model development"].filter(Boolean).map(t=>`<span class="lt-q">${t}</span>`).join("")}</span>
       <div class="pdrop sdrop" id="sdrop">
         <button class="chip pd-btn" id="sdBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="pd-k">Sort</span> <span>${KEYS.find(k=>k[0]===state.sortKey)[1]} ${arrow}</span> <span class="pd-car">▾</span></button>
         <div class="pd-pop" role="group" aria-label="Sort">${
@@ -1176,15 +1062,16 @@ const SCEN={
 function partSub(i){
   const k=M();
   if(state.metric==="energy"&&i===3) return `PUE ${state.pue.toFixed(2)} (facility overhead)`;
-  if(state.metric==="carbon"&&i===0) return `electricity intensity · ${state.ci} gCO₂e/kWh`;
+  if(state.metric==="carbon"&&i===0) return `electricity intensity ${state.ci} gCO₂e/kWh`;
   return k.parts[i][1];
 }
 function adjNote(){
   if(isDefault()) return "";
   const bits=[];
-  if(state.pue!==ASM.pue) bits.push(`PUE <b>${state.pue.toFixed(2)}</b> ( ${ASM.pue.toFixed(2)})`);
-  if(state.metric==="carbon"&&state.ci!==ASM.ci) bits.push(`electricity intensity <b>${state.ci} gCO₂e/kWh</b> ( ${ASM.ci})`);
-  return bits.length?`<span class="adj">Adjusted: ${bits.join(" · ")}.</span>`:"";
+  if(isDefault()&&!bits.length) return "";
+  if(state.pue!==ASM.pue) bits.push(`PUE <b>${state.pue.toFixed(2)}</b> (default ${ASM.pue.toFixed(2)})`);
+  if(state.metric==="carbon"&&state.ci!==ASM.ci) bits.push(`electricity intensity <b>${state.ci} gCO₂e/kWh</b> (default ${ASM.ci})`);
+  return bits.length?`<span class="adj">Adjusted: ${bits.join(", ")}.</span>`:"";
 }
 function breakdown(x){
   const k=M(), tot=x.comp.reduce((a,b)=>a+b,0);
@@ -1238,7 +1125,7 @@ function devNote(m,x){
 function estHTML(x){
   const U=M().unit;
   if(x.lo==null) return `<div class="estbox"><p class="dh">Estimate</p>
-    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span><span class="est-cap">measured directly · no range</span></div></div>`;
+    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span><span class="est-cap">measured directly, no range</span></div></div>`;
   const span=Math.max(x.hi-x.lo,x.v*0.02), a=Math.max(0,x.lo-span*0.45), b=x.hi+span*0.45, p=v=>((v-a)/(b-a)*100);
   return `<div class="estbox"><p class="dh">Estimate and range (${RANGE_LABEL})</p>
     <div class="est-v">${fmt(x.v)}<span class="u">${U}</span></div>
@@ -1430,7 +1317,7 @@ function batchChart(m,x){
   s+=`<polyline class="ln" points="${pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.v).toFixed(1)}`).join(" ")}"/>`;
   pts.forEach((p,i)=>{
     const sel=p.b===m.batch;
-    s+=`<circle class="${sel?'sel':'pt'}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${sel?6:4.5}"><title>batch ${p.b} — ${fmt(p.v)} ${M().unit}</title></circle>`;
+    s+=`<circle class="${sel?'sel':'pt'}" cx="${X(i).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="${sel?6:4.5}"><title>batch ${p.b} — ${fmt(p.v)} Wh</title></circle>`;
     s+=`<text class="ax" x="${X(i).toFixed(1)}" y="${H-pB+17}" text-anchor="middle">${p.b}</text>`;
     if(sel){
       const first=i===0;
@@ -1446,7 +1333,7 @@ function batchChart(m,x){
   });
     
   s+=`<text class="axt" x="${pL+pw/2}" y="${H-6}" text-anchor="middle">batch size</text>`;
-  s+=`<text class="axt" transform="translate(13,${pT+ph/2}) rotate(-90)" text-anchor="middle">${M().unit} per session</text>`;
+  s+=`<text class="axt" transform="translate(13,${pT+ph/2}) rotate(-90)" text-anchor="middle">Wh per session</text>`;
   return s;
 }
 /* ---------- chart view ---------- */
@@ -1495,7 +1382,7 @@ function costGuides(pts,X,Y,b){
     }
   }
   s+=`<g clip-path="url(#plotClip)">${lines}</g>${labs}`;
-  s+=`<text class="guidelab" x="${(b.pL+b.pw-8).toFixed(1)}" y="${(b.pT+b.ph-8).toFixed(1)}" text-anchor="end">lines = constant ${U} per dollar · prices include margin, not only compute</text>`;
+  s+=`<text class="guidelab" x="${(b.pL+b.pw-8).toFixed(1)}" y="${(b.pT+b.ph-8).toFixed(1)}" text-anchor="end">Lines show constant ${U} per dollar. Prices include margin, not only compute.</text>`;
   return s;
 }
 
@@ -1579,8 +1466,8 @@ function renderChart(){
 }
 function drawChart(){
   const U=M().unit, w=WL[wkey()];
-  $("#chTitle").textContent=`${state.metric==="energy"?"Energy":"Carbon"} vs ${XN[state.chX]}`;
-  $("#chSub").textContent=`${w.use_case} · ${w.tier.toLowerCase()} session · estimate${state.verb?" · verbosity-adjusted":""}${state.dev?" · incl. model development":""}${asmTag()}`;
+  $("#chTitle").textContent=`${(state.metric==="energy"?"Energy":"Carbon")} vs ${XN[state.chX]}`;
+  $("#chSub").textContent=`${w.use_case}, ${w.tier.toLowerCase()} session, estimate${state.verb?", verbosity-adjusted":""}${state.dev?", incl. model development":""}${asmTag()}`;
   const pts=chartPts();
   $("#chCount").textContent=`${pts.length} models`;
   const W=840,H=500,pL=68,pR=26,pT=22,pB=56, pw=W-pL-pR, ph=H-pT-pB;
@@ -1675,7 +1562,7 @@ function drawChart(){
   svg.querySelectorAll("circle[data-i]").forEach(c=>{
     const p=pts[+c.dataset.i];
     c.addEventListener("mouseenter",e=>{tip.style.display="block";
-      tip.textContent=`${p.m.name} · ${fmt(p.y)} ${U}`;});
+      tip.textContent=`${p.m.name}: ${fmt(p.y)} ${U}`;});
     c.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+13)+"px";tip.style.top=(e.clientY-30)+"px";});
     c.addEventListener("mouseleave",()=>{tip.style.display="none";});
   });
@@ -1699,17 +1586,17 @@ function renderCompare(){
     pickers=`<div class="cmp-pickers">${pickerHTML("pkA","Model A",A.name)}
       <button class="cmp-swap" id="cmpSwap" title="Swap">⇄</button>${pickerHTML("pkB","Model B",B.name)}</div>`;
     const tag=m=>m.kind==="Open"?"open":(m.conf==null?"TPU calibration":"conf "+m.conf.toFixed(2));
-    card=cmpCard({label:A.name,sub:`${A.provider} · ${tag(A)}`,x:val(A)},
-                 {label:B.name,sub:`${B.provider} · ${tag(B)}`,x:val(B)},
-                 `${WL[wkey()].use_case} · ${state.tier} session${state.verb?" · verbosity-adjusted":""}${state.dev?" · incl. model development":""}`);
+    card=cmpCard({label:A.name,sub:`${A.provider}, ${tag(A)}`,x:val(A)},
+                 {label:B.name,sub:`${B.provider}, ${tag(B)}`,x:val(B)},
+                 `${WL[wkey()].use_case}, ${state.tier} session${state.verb?", verbosity-adjusted":""}${state.dev?", incl. model development":""}`);
   }else{
     const A=byName(state.cmpA)||MODELS[0];
-    const opts=Object.keys(WL).map(k=>`<option value="${k}"${k===state.cmpW?' selected':''}>${WL[k].use_case} · ${WL[k].tier}</option>`).join("");
+    const opts=Object.keys(WL).map(k=>`<option value="${k}"${k===state.cmpW?' selected':''}>${WL[k].use_case}, ${WL[k].tier}</option>`).join("");
     pickers=`<div class="cmp-pickers">${pickerHTML("pkA","Model",A.name)}
       <div class="cmp-pick"><label>Compare against</label><select class="pk-input" id="pkW">${opts}</select></div></div>`;
     const cur=wkey();
-    card=cmpCard({label:`${WL[cur].use_case} · ${WL[cur].tier}`,sub:WL[cur].unit,x:val(A,cur)},
-                 {label:`${WL[state.cmpW].use_case} · ${WL[state.cmpW].tier}`,sub:WL[state.cmpW].unit,x:val(A,state.cmpW)},
+    card=cmpCard({label:`${WL[cur].use_case}, ${WL[cur].tier}`,sub:WL[cur].unit,x:val(A,cur)},
+                 {label:`${WL[state.cmpW].use_case}, ${WL[state.cmpW].tier}`,sub:WL[state.cmpW].unit,x:val(A,state.cmpW)},
                  A.name);
   }
   view.innerHTML=modeBtns+pickers+
@@ -1758,7 +1645,7 @@ function cmpCard(a,b,ctx){
       <div class="cmp-mval">${fmt(o.x.v)}<span class="u">${U}</span>${o.x.lo!=null?`<span class="cmp-rng">range ${fmt(lo)}–${fmt(h)}</span>`:""}</div>
       <div class="cmp-mbar"><div class="cmp-mband grow-x" style="left:${l.toFixed(1)}%;width:${ww.toFixed(1)}%"></div><div class="cmp-mmean" style="left:${mk.toFixed(1)}%"></div></div></div>`;};
   return `<div class="cmp-card" id="cmp-card">
-    <div class="cmp-top">${LOGO_HTML}<div class="cmp-eyebrow">AI inference · ${state.metric}<br>${ctx}${asmTag()}</div></div>
+    <div class="cmp-top">${LOGO_HTML}<div class="cmp-eyebrow">AI inference ${state.metric}<br>${ctx}${asmTag()}</div></div>
     <div class="cmp-verdict"><div class="cmp-big ${cls}">${hero}</div><div class="vsub">${sub}</div>
       <div class="cmp-mult">${fmt(a.x.v)} → ${fmt(b.x.v)} ${U}</div></div>
     <div class="cmp-models">${row(a,!ov&&!up)}${row(b,!ov&&up)}</div>
@@ -1864,7 +1751,7 @@ function applyVerb(){
   initProviders();
   const n=$("#vnote"), hidden=ALL.length-VMODELS.length;
   n.hidden=!state.verb;
-  if(state.verb) n.textContent=`${VMODELS.length} models with verbosity data shown · ${hidden} hidden`;
+  if(state.verb) n.textContent=`${VMODELS.length} models with verbosity data shown, ${hidden} hidden`;
   $("#dnote").hidden=!state.dev;
 }
 $("#verbToggle").addEventListener("change",e=>{state.verb=e.target.checked; applyVerb(); render();});
@@ -1922,7 +1809,7 @@ const ASMCFG={
     min:0, max:1000, step:5, dp:0,
     defLabel:"Behind-the-meter gas",
     presets:[{v:25,l:"Low-carbon",a:"≈"},{v:250,l:"EU grid",a:"≈"},{v:410,l:"US-ave DC",a:"≈"},{v:820,l:"Coal",a:"≈"}],
-    note:()=>`Changes <b>operational</b> emissions only; embodied hardware and construction stay fixed. Using PUE <b>${state.pue.toFixed(2)}</b>${state.pue!==ASM.pue?"":" (default)"} · <span class="asm-link"><button type="button" id="asmGoPue">adjust in Energy</button></span>`}
+    note:()=>`Changes <b>operational</b> emissions only; embodied hardware and construction stay fixed. Using PUE <b>${state.pue.toFixed(2)}</b>${state.pue!==ASM.pue?"":" (default)"}, which you can <span class="asm-link"><button type="button" id="asmGoPue">adjust in Energy</button></span>.`}
 };
 const CHEV=`<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5"/></svg>`;
 function asmTag(){
@@ -1930,7 +1817,7 @@ function asmTag(){
   const t=[];
   if(state.pue!==ASM.pue) t.push(`PUE ${state.pue.toFixed(2)}`);
   if(state.metric==="carbon"&&state.ci!==ASM.ci) t.push(`${state.ci} gCO₂e/kWh`);
-  return t.length?" · "+t.join(" · "):"";
+  return t.length?", "+t.join(", "):"";
 }
 function renderAsmButton(){
   const c=ASMCFG[state.metric], btn=$("#asmBtn"); if(!c||!btn) return;
@@ -1956,7 +1843,7 @@ function buildAsmPop(){
       ${c.unit?`<span class="u">${c.unit}</span>`:""}<span class="delta" id="asmDelta"></span></div>
     <div class="asm-track"><input class="slider" id="asmRange" type="range" min="${c.min}" max="${c.max}" step="${c.step}" aria-label="${c.title}">
       <span class="asm-tick" style="--t:${(def-c.min)/(c.max-c.min)}" title="default"></span></div>
-    <div class="asm-ends"><span>${c.min.toFixed(c.dp)}</span><span class="def">◆ default ${def.toFixed(c.dp)} · ${c.defLabel}</span><span>${c.max.toFixed(c.dp)}</span></div>
+    <div class="asm-ends"><span>${c.min.toFixed(c.dp)}</span><span class="def">◆ default ${def.toFixed(c.dp)} (${c.defLabel})</span><span>${c.max.toFixed(c.dp)}</span></div>
     <div class="asm-presets" id="asmPresets">${c.presets.map(p=>`<button class="chip" type="button" data-v="${p.v}">${p.l}<small>${p.a}${p.v.toFixed(c.dp)}</small></button>`).join("")}
       <button class="chip" type="button" data-v="${def}">${c.defChip||"Default"}<small>${def.toFixed(c.dp)}</small></button></div>
     <div class="asm-note">${c.note()}</div>
@@ -1996,6 +1883,61 @@ function setView(v){state.view=v;state.open=null;
 $("#vList").addEventListener("click",()=>setView("list"));
 $("#vChart").addEventListener("click",()=>setView("chart"));
 $("#vCmp").addEventListener("click",()=>setView("compare"));
+
+/* ---------- How to read these numbers ----------
+   Everything here follows the page state and the data, so nothing in it needs editing each release. */
+const GUIDE={
+  cleer:"https://sustainableaigroup.com/cleerlaunch",
+  contact:"https://sustainableaigroup.com/#contact",
+  lede:{
+    energy:"Electricity used per session by each AI model, including the data center's cooling and power distribution.",
+    carbon:"Greenhouse gas emissions per session, from the electricity used and from building the hardware and data centers."},
+  report:{
+    energy:["Energy report","CLEER Technical Report","https://reports.sustainableaigroup.com/CLEER-Tech-Report"],
+    carbon:["Carbon report","Closed AI Emissions Calculation","https://reports.sustainableaigroup.com/ai-emissions"]}
+};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function renderGuide(){
+  const g=$("#guide"); if(!g) return;
+  g.inert=!g.classList.contains("on");
+  const k=state.metric;
+  $("#gdLede").textContent=GUIDE.lede[k]+" Closed models are estimated with CLEER from open models we measure directly.";
+  if(DB&&DB.dataUpdated&&/^\d{4}-\d{2}/.test(DB.dataUpdated)){
+    const [y,mo]=DB.dataUpdated.split("-").map(Number);
+    $("#gdRel").textContent=new Intl.DateTimeFormat("en-US",{month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,mo-1,1)));
+    $("#gdRelWrap").hidden=false;
+  }
+  $("#rangeNote").textContent=RANGE_NOTE||`The tick is the estimate and the shaded band its range (${RANGE_LABEL}). Open a model to see the range's ends.`;
+  const uc=state.uc==="chat"?"chat":"agentic";
+  const ratio=(document.querySelector(".dratio")||{}).textContent||"1.6";
+  let cmp=`Every model runs the same ${uc} session, so the differences come from the models themselves.`;
+  cmp+=state.verb?` Output length now follows each model's own verbosity; models without that data are hidden.`
+                 :` Turn on <b>Adjust for verbosity</b> to use each model's own output length.`;
+  if(state.dev) cmp+=` Each session also carries its share of model development (×${esc(ratio)}).`;
+  $("#gdCmp").innerHTML=cmp;
+  const row=(l,v,sub,btn)=>`<div class="gd-row"><span class="l">${l}</span><span class="v">${v}</span>`+
+    `${sub?`<span class="s">${sub}</span>`:""}${btn?`<button type="button" data-gd="open">Change</button>`:""}</div>`;
+  const pueDef=Math.abs(state.pue-ASM.pue)<1e-9, ciDef=Math.abs(state.ci-ASM.ci)<1e-9;
+  const pue=(own)=>row("Data center PUE",state.pue.toFixed(2),
+    pueDef?"US data center average":`Changed from ${ASM.pue.toFixed(2)}`+(own?"":", in Energy"),own);
+  let rows="", note="";
+  if(k==="energy") rows=pue(true);
+  else {
+    rows=row("Electricity",`${state.ci} gCO₂e/kWh`,ciDef?ASMCFG.carbon.defLabel:`Changed from ${ASM.ci}`,true)+pue(false);
+    note="Emissions from making the hardware and building the data centers are included and do not change with these settings.";
+  }
+  $("#gdAsm").innerHTML=rows;
+  $("#gdNote").textContent=note; $("#gdNote").hidden=!note;
+  const R=GUIDE.report[k];
+  const links=[["How CLEER works","The method, step by step",GUIDE.cleer],R];
+  links.push(["Per-token factors","For inventories and tools",GUIDE.contact]);
+  $("#gdLinks").innerHTML=links.map(([t,d,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">`+
+    `<span class="t"><span aria-hidden="true">↗</span>${t}</span><span class="d">${d}</span></a>`).join("");
+}
+$("#gdBtn").addEventListener("click",()=>{const g=$("#guide"), on=!g.classList.contains("on");
+  g.classList.toggle("on",on); g.inert=!on; $("#gdBtn").setAttribute("aria-expanded",String(on));});
+$("#gdAsm").addEventListener("click",e=>{const b=e.target.closest("button[data-gd]"); if(!b) return;
+  e.stopPropagation(); openAsm(); const f=$("#asmPop").querySelector("button,input"); if(f) f.focus();});
 loadData();
 </script>
 </body>
