@@ -1,7 +1,7 @@
 {
   "title": "CLEER Factors table schema",
   "release": "1226",
-  "note": "Column names, order and types of the licensed factor tables. Values in this folder are synthetic.",
+  "note": "Column names, order and types of the licensed factor tables. Values in this folder are synthetic. regional_factors is optional and delivered on request.",
   "tables": [
     {
       "name": "cleer_model_factors",
@@ -249,6 +249,99 @@
           "name": "emb_water_aware_l_eq_per_kwh_accel",
           "type": "number",
           "description": "Scarcity-weighted manufacturing water per accelerator kWh, in litres world-equivalent"
+        }
+      ]
+    },
+    {
+      "name": "regional_factors",
+      "file": "regional_factors.csv",
+      "key": "data_center_region",
+      "optional": true,
+      "fields": [
+        {
+          "name": "regional_CAIEC_version",
+          "type": "string",
+          "description": "Version of the grid and PUE values; the same as the provider table it goes with"
+        },
+        {
+          "name": "regional_CAIWC_version",
+          "type": "string",
+          "description": "Version of the water values. Blank in a table without water factors"
+        },
+        {
+          "name": "data_center_region",
+          "type": "string",
+          "description": "Join key, in the form given in \u00a72"
+        },
+        {
+          "name": "grid_zone",
+          "type": "string",
+          "description": "Electricity grid zone the region draws on (Electricity Maps zone). For reference"
+        },
+        {
+          "name": "onsite_gas_documented",
+          "type": "boolean",
+          "description": "TRUE where AI capacity in this zone is documented to run on behind-the-meter gas generation. The provider table's gas factor (rung 4) then stays in place of the regional grid factors"
+        },
+        {
+          "name": "grid_ci_lb_gco2e_per_kwh",
+          "type": "number",
+          "description": "Location-based grid intensity of the zone, lifecycle (generation plus upstream fuel supply), as in CAIEC \u00a76.3"
+        },
+        {
+          "name": "grid_ci_mb_gco2e_per_kwh",
+          "type": "number",
+          "description": "Market-based grid intensity for the region. Blank where no market-based factor is supported; market-based then equals location-based"
+        },
+        {
+          "name": "grid_ci_rung",
+          "type": "integer",
+          "description": "Evidence tier of the grid factors"
+        },
+        {
+          "name": "pue",
+          "type": "number",
+          "description": "PUE reported for this region or facility. Blank where none is reported; the provider table value then applies"
+        },
+        {
+          "name": "pue_rung",
+          "type": "integer",
+          "description": "Evidence tier for pue. Blank with it"
+        },
+        {
+          "name": "wue_site_l_per_kwh_it",
+          "type": "number",
+          "description": "On-site water reported for this region or facility, litres per IT kWh. Blank where none is reported"
+        },
+        {
+          "name": "wue_rung",
+          "type": "integer",
+          "description": "Evidence tier for wue_site_l_per_kwh_it. Blank with it"
+        },
+        {
+          "name": "ewif_l_per_kwh",
+          "type": "number",
+          "description": "Generation water of the zone, litres per facility kWh"
+        },
+        {
+          "name": "ewif_rung",
+          "type": "integer",
+          "description": "Evidence tier for ewif_l_per_kwh"
+        },
+        {
+          "name": "aware_cf_onsite",
+          "type": "number",
+          "description": "AWARE scarcity factor where the data center draws its water"
+        },
+        {
+          "name": "aware_cf_generation",
+          "type": "number",
+          "description": "AWARE scarcity factor where the zone's power plants draw their water"
+        },
+        {
+          "name": "source",
+          "type": "string",
+          "description": "Where the region's values come from"
         }
       ]
     }

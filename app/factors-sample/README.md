@@ -22,11 +22,13 @@ View it online: <https://cleerdash.sustainableaigroup.com/factors-sample/>
 | [`schema.json`](schema.json) | Every column of both factor tables, with its type and meaning |
 | [`cleer_model_factors.sample.csv`](cleer_model_factors.sample.csv) | Model factor table: synthetic rows in the release format |
 | [`provider_factors.sample.csv`](provider_factors.sample.csv) | Provider factor table: synthetic rows in the release format |
+| [`regional_factors.sample.csv`](regional_factors.sample.csv) | Optional regional factor table: synthetic rows in its format |
 | [`sample_usage.csv`](sample_usage.csv) | Usage input, one row per model and day, as the specification defines it |
 | [`sample_results.csv`](sample_results.csv) | What the reference implementation calculates from that usage and the sample tables |
 | [`cleer-factors-sample.zip`](cleer-factors-sample.zip) | Everything above in one file |
 
-The sample tables have 4 models and 4 provider rows. A release covers every closed and
+The sample tables have 4 models, 4 provider rows and 3 rows of the optional
+regional table (delivered on request, §4.5 of the spec). A release covers every closed and
 open model on the [CLEER Dashboard](https://cleerdash.sustainableaigroup.com/), and the provider rows for each closed-model provider, the
 serving providers of open-weight models and a default.
 
@@ -36,6 +38,7 @@ serving providers of open-weight models and a default.
 | --- | --- |
 | `cleer_model_factors.csv` | Energy per input, cached input and output token for every model covered: each an estimate with a range, and a proxy-quality score |
 | `provider_factors.csv` | Per provider: server and idle uplifts, PUE, grid carbon intensity, construction and hardware emissions, model-development ratio and water factors, each with its evidence tier |
+| `regional_factors.csv` | Optional, on request: grid (location-based and market-based), PUE and water factors by cloud region, for usage with a confirmed serving region |
 | `spec.md` | The CLEER Implementation Specification: usage fields, model-name matching, the calculation, validation checks and assumptions |
 | `cleer_reference.py` | A reference implementation in Python (standard library only), with sample usage |
 | `reference_case.json` | A test case with expected values, to check your own implementation end to end |
