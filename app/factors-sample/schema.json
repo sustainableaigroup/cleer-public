@@ -1,7 +1,7 @@
 {
   "title": "CLEER Factors table schema",
   "release": "1226",
-  "note": "Column names, order and types of the licensed factor tables. Values in this folder are synthetic. regional_factors is optional and delivered on request.",
+  "note": "Column names, order and types of the licensed factor tables. Values in this folder are synthetic. regional_factors applies only to usage with a confirmed serving region.",
   "tables": [
     {
       "name": "cleer_model_factors",
@@ -261,12 +261,12 @@
         {
           "name": "regional_CAIEC_version",
           "type": "string",
-          "description": "Version of the grid and PUE values; the same as the provider table it goes with"
+          "description": "CAIEC version in which the grid and PUE values were last revised"
         },
         {
           "name": "regional_CAIWC_version",
           "type": "string",
-          "description": "Version of the water values. Blank in a table without water factors"
+          "description": "CAIWC version in which the water values were last revised. Blank in a table without water factors"
         },
         {
           "name": "data_center_region",
@@ -281,12 +281,12 @@
         {
           "name": "onsite_gas_documented",
           "type": "boolean",
-          "description": "TRUE where AI capacity in this zone is documented to run on behind-the-meter gas generation. The provider table's gas factor (rung 4) then stays in place of the regional grid factors"
+          "description": "TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone (CAIEC behind-the-meter evidence register). The provider table's gas factor (rung 4) then stays in place of the regional grid factors"
         },
         {
           "name": "grid_ci_lb_gco2e_per_kwh",
           "type": "number",
-          "description": "Location-based grid intensity of the zone, lifecycle (generation plus upstream fuel supply), as in CAIEC \u00a76.3"
+          "description": "Location-based grid intensity for the region, lifecycle (generation plus upstream fuel supply), including grid losses, as in CAIEC \u00a76.3. Shown on every row, including rows where onsite_gas_documented is TRUE"
         },
         {
           "name": "grid_ci_mb_gco2e_per_kwh",

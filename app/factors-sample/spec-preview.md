@@ -38,7 +38,7 @@ Token-type usage rows:
 | `activity_date` | Pass through. Daily grain is recommended: it lets you aggregate to any reporting period without a separate period field |
 | `tool` | Pass through, for your own reporting cuts. For open-weight models it also identifies the serving provider (below) |
 | `provider` | Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (`open_weight` = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC §9.5) |
-| `data_center_region` | Optional. The region where inference ran, only where the platform confirms it (§2.1). Selects regional factors (§8). Write it as the platform's own region code with the platform as a prefix: `aws:us-east-1`, `azure:swedencentral`, `gcp:us-central1`. The region on a bill is often where the request was sent, not where it ran: leave this null unless §2.1 says the two are the same. Capture it now even without regional factors: periods with regions recorded can be recalculated with SAIG's regional factors (§4.5, §8) |
+| `data_center_region` | Optional. The region where inference ran, only where the platform confirms it (§2.1). Selects regional factors (§8). Write it as the platform's own region code with the platform as a prefix: `aws:us-east-1`, `azure:swedencentral`, `gcp:us-central1`. The region on a bill is often where the request was sent, not where it ran: leave this null unless §2.1 says the two are the same. SAIG's regional factor table (§4.5) gives factors for the main AI-serving regions; record a region even where the table has no row for it, so the period can be recalculated when one is added |
 | `inference_scope` | Optional. How far the request could be routed: `region`, a geography (`geo:us`, `geo:eu`, `geo:apac`, `geo:jp`, `geo:au`) or `global` (§2.1). Not used in the calculation today; record it so a later release can apply geography-level factors |
 | `model_name` | Join key to the CLEER table (`cleer_model_id`), through the crosswalk in §3 |
 | `product` | Pass through. Informs the cached-input treatment (§5) but does not change the arithmetic today |
@@ -297,18 +297,18 @@ Saline and reclaimed water count as zero. Every water factor applies to both leg
 
 The scarcity factors weight each volume by water stress where the water is used (AWARE 2.0, non-agricultural, annual). A litre used where water is as scarce as the world average counts as 1 litre world-equivalent; a litre used in a more stressed basin counts as more. Embodied water has its own scarcity-weighted factor because hardware life-cycle assessments mostly publish manufacturing water in that form.
 
-### 4.5 Regional factor table (optional)
+### 4.5 Regional factor table
 
-An optional third table, `regional_factors.csv`, gives factors for the cloud regions that serve AI models. It is delivered separately from the quarterly release, on request, and versioned with the provider table. It joins on `data_center_region` (§2) and applies only to rows whose region is confirmed (§2.1). Every other row keeps the provider table values. The example values below are illustrative, not factors.
+A third table, `regional_factors.csv`, gives factors for the cloud regions that serve AI models. It is included in every release. Its values change only when its sources or rules are revised, not every quarter; `regional_CAIEC_version` and `regional_CAIWC_version` show when they last changed. It joins on `data_center_region` (§2) and applies only to rows whose region is confirmed (§2.1). Every other row keeps the provider table values. The example values below are illustrative, not factors.
 
 | Field | Example (synthetic) | Meaning |
 | --- | --- | --- |
-| `regional_CAIEC_version` | CAIEC-SAMPLE | Version of the grid and PUE values; the same as the provider table it goes with |
-| `regional_CAIWC_version` | CAIWC-SAMPLE | Version of the water values. Blank in a table without water factors |
+| `regional_CAIEC_version` | CAIEC-SAMPLE | CAIEC version in which the grid and PUE values were last revised |
+| `regional_CAIWC_version` | CAIWC-SAMPLE | CAIWC version in which the water values were last revised. Blank in a table without water factors |
 | `data_center_region` | cloud-a:region-1 | Join key, in the form given in §2 |
 | `grid_zone` | ZONE-A | Electricity grid zone the region draws on (Electricity Maps zone). For reference |
-| `onsite_gas_documented` | FALSE | TRUE where AI capacity in this zone is documented to run on behind-the-meter gas generation. The provider table's gas factor (rung 4) then stays in place of the regional grid factors |
-| `grid_ci_lb_gco2e_per_kwh` | 350 | Location-based grid intensity of the zone, lifecycle (generation plus upstream fuel supply), as in CAIEC §6.3 |
+| `onsite_gas_documented` | FALSE | TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone (CAIEC behind-the-meter evidence register). The provider table's gas factor (rung 4) then stays in place of the regional grid factors |
+| `grid_ci_lb_gco2e_per_kwh` | 350 | Location-based grid intensity for the region, lifecycle (generation plus upstream fuel supply), including grid losses, as in CAIEC §6.3. Shown on every row, including rows where `onsite_gas_documented` is TRUE |
 | `grid_ci_mb_gco2e_per_kwh` | 120 | Market-based grid intensity for the region. Blank where no market-based factor is supported; market-based then equals location-based |
 | `grid_ci_rung` | 1 | Evidence tier of the grid factors |
 | `pue` | 1.18 | PUE reported for this region or facility. Blank where none is reported; the provider table value then applies |
@@ -322,6 +322,8 @@ An optional third table, `regional_factors.csv`, gives factors for the cloud reg
 | `source` | synthetic | Where the region's values come from |
 
 A regional row replaces only the inference leg's grid, PUE and water factors (§5, Steps 2, 3 and 7). Development keeps the provider table values, because development does not run in the region that served your requests. Host and idle uplifts, construction, embodied hardware and embodied water also stay at provider table values. A blank regional value falls back to the provider table value for that factor alone.
+
+US regions use the region's eGRID subregion with the same generation-plus-upstream method as the national default (CAIEC §6.3). Other regions use Ember's lifecycle intensity for the country. Both include grid losses at the CAIEC national rate. In the current table `grid_ci_mb_gco2e_per_kwh`, the PUE fields and the water fields are blank for every region, so those factors come from the provider table and market-based equals location-based.
 
 ## 5. Calculation
 
@@ -399,6 +401,11 @@ dev_operational_gco2e_mb = dev_operational_gco2e_lb
 `grid_ci_gco2e_per_kwh` in the output records the location-based factor applied to the inference leg: the provider table value, or `grid_ci_lb_gco2e_per_kwh` where a regional row applies (§4.5) and `onsite_gas_documented` is FALSE.
 
 `grid_ci_mb` is the regional row's `grid_ci_mb_gco2e_per_kwh` where one applies and is not blank. Otherwise it is the location-based factor, and market-based equals location-based. The provider table carries no market-based factor, because no provider currently supplies contractual renewable-energy documentation that covers the facility serving you, reaches you, and meets the GHG Protocol Scope 2 quality criteria. Both carry through to separate totals in Step 6. Location-based is the main figure; market-based is a secondary figure reported alongside it.
+
+Cloud providers' own emissions reports often give a market-based figure close to zero, because their renewable purchases are netted against their electricity use across the fleet. Do not substitute that figure for CLEER's market-based result:
+
+- Behind-the-meter generation (rung 4) is the provider's own fuel combustion on site, not grid electricity. Renewable certificates cannot reduce it, so rows at rung 4 keep the gas factor in both columns.
+- Rows at a regional factor (rung 1) can take a lower market-based factor only where you hold, or the provider attributes to you, contractual instruments for that region that meet the Scope 2 quality criteria. A fleet-wide annual renewable claim does not meet them.
 
 Model development uses the provider table grid factor even where a regional factor applies to the inference leg (§8), because development does not run in the region that served your requests.
 
@@ -665,7 +672,10 @@ Grid intensity and PUE are table values, with the following evidence ladders:
 
 ```
 grid intensity (inference leg):
-  IF serving region disclosed        -> rung 1  regional grid factor
+  IF serving region confirmed:
+       documented on-site gas operating
+       in that region's grid zone      -> rung 4  provider gas factor
+       ELSE                            -> rung 1  regional grid factor (§4.5)
   ELIF provider fleet factor applies -> rung 2  provider disclosure
   ELIF documented on-site gas        -> rung 4  640 g/kWh   <- today
   ELSE                               -> rung 3  410 g/kWh
@@ -676,16 +686,17 @@ PUE:
   ELSE                               -> rung 3  1.45        <- today
 ```
 
-Where you hold region data (for example for Azure OpenAI deployments pinned to a region) and maintain your own grid factors, you can apply rung 1: populate `data_center_region` (§2) and use your regional factor in place of `grid_ci_gco2e_per_kwh` for the inference leg, with `grid_ci_rung` = 1. Use a location-based lifecycle factor (generation plus upstream fuel supply) to stay consistent with CAIEC §6.3. Usage without a confirmed region stays at the provider table value, and so does the development leg. No change to your join logic or output schema.
+**Regional factors from SAIG.** Where `data_center_region` is set (§2.1) and the region is in the regional factor table (§4.5), the table's values replace the provider table values for the inference leg. The rules:
 
-**Regional factors from SAIG.** SAIG provides an optional regional factor table on request (§4.5), for the AI-serving regions of AWS, Azure and Google Cloud. It follows the same rules as your own regional factors:
-
-- It applies only to rows with a confirmed region; all other rows keep the provider table values. A later version may add conservative factors for rows whose `inference_scope` is a geography.
+- It applies only to rows with a confirmed region. Rows with only a geography or global `inference_scope` keep the provider table values; no average is taken across the regions that might have served them.
 - It applies to the inference leg; the development leg keeps the provider table values.
-- Where AI capacity in that region's grid zone is documented to run on behind-the-meter gas (`onsite_gas_documented` = TRUE), the gas factor (rung 4) stays in place of the regional grid factors.
-- It gives location-based and market-based grid factors in separate columns. Market-based results use the market-based factor where the table gives one and equal location-based results otherwise.
+- Where the provider that runs the region has behind-the-meter gas generation operating in the region's grid zone (`onsite_gas_documented` = TRUE), the gas factor (rung 4) stays in place of the regional grid factors.
+- Google Cloud rows apply only where in-region processing is confirmed for the request. A Vertex AI regional endpoint alone does not confirm it (§2.1).
+- Market-based results use `grid_ci_mb_gco2e_per_kwh` where the table gives one and equal location-based results otherwise (§5, Step 3). The current table gives none.
 
-The table joins on a field you already have and fills fields that are already in the output (`grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung`, `wue_rung`, `ewif_rung`, `operational_gco2e_mb`), so it needs no change to your usage schema, join logic or output schema. Where you also hold your own regional factors, record in `data_quality_flags` which one you applied.
+The table joins on a field you already have and fills fields that are already in the output (`grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung`, `wue_rung`, `ewif_rung`, `operational_gco2e_mb`), so it needs no change to your usage schema, join logic or output schema. The reference script reads it with `--regional-factors regional_factors.csv`. A row whose region is not in the table keeps the provider table values and is flagged `region_without_factor`.
+
+You can also apply regional factors of your own: use a location-based lifecycle factor (generation plus upstream fuel supply, including grid losses) to stay consistent with CAIEC §6.3, set `grid_ci_rung` = 1, apply the behind-the-meter rule above, and record in `data_quality_flags` which factor you applied.
 
 Model development ratio. Providers in scope do not disclose their split between development and inference compute, so `dev_ratio` also uses a default. The sector-level proxy of 1.5 is supported by 2 independent estimates: Epoch AI's financial reconstruction of Anthropic's 2025 compute spending and SemiAnalysis's allocation of frontier-lab accelerator capacity. They agree within 1.2% (CAIEC §9.3). The ratio is rung 2 for Anthropic, whose spending is reconstructed, and rung 3 for every other provider. Both sources measure money or capacity rather than energy, introducing 2 effects in opposite directions (CAIEC §9.6). Development compute has higher sustained utilization than inference and uses different contract terms, suggesting an energy ratio above 1.5 and an understated development estimate. Development hardware also runs at higher average power than assumed in the embodied factor, so applying that factor likely overstates development embodied emissions. Both limitations are disclosed without adjustment. The evidence ladder is:
 
