@@ -1,4 +1,4 @@
-# CLEER Dashboard Data — Schema v1.3.0
+# CLEER Dashboard Data — Schema v1.4.0
 
 Frozen contract for `/data/v1/models.json`. The dashboard and any external
 consumer bind to this shape. Breaking changes require `/v2/`; additive fields
@@ -23,18 +23,23 @@ release is the month and year of the quarterly update (`0926`, `1226`,
 resolved per-session figures. Any field resembling a per-token intensity is a
 defect — the build script fails on it.
 
+**Cost per session is not published either.** With public prices it gives away
+the token counts behind each workload. From 1.4.0 the payload carries each
+model's output price per 1M tokens instead, and the build script fails on any
+cost or per-dollar field.
+
 ## Top level
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `schemaVersion` | string | Semver. `1.3.0`. |
+| `schemaVersion` | string | Semver. `1.4.0`. |
 | `generatedAt` | string | `YYYY-MM-DD`. Date the payload was built (shown as "Dashboard updated"). |
 | `dataUpdated` | string | `YYYY-MM-DD`. Date of the current data release (shown as "Data updated"). Set in CLEER Manager each quarter. |
 | `methodology.engine` | string | Energy estimation version, e.g. `CLEER-Text-1226`. |
 | `methodology.accounting` | string | Emissions methodology version, e.g. `CAIEC-1226`. |
 | `methodology.water` | string | Water methodology version, e.g. `CAIWC-1226`. Present only once water is published. |
 | `methodology.capability_and_cost_source` | string | `Artificial Analysis`. |
-| `methodology.capability_and_cost_snapshot` | string | `YYYY-MM`. Moves faster than the energy factors; keep visible wherever cost is shown. |
+| `methodology.capability_and_cost_snapshot` | string | `YYYY-MM`. Date of the Artificial Analysis prices and scores. Moves faster than the energy factors; keep visible wherever price is shown. |
 | `uncertainty.range_label` | string | Short name for the range in `lo`/`hi`, e.g. `1 SD`. Added in 1.3.0. |
 | `uncertainty.description` | string | One or two sentences explaining the range, for display. Added in 1.3.0. |
 | `scenario` | object | The single documented energy and carbon scenario. |
@@ -67,6 +72,7 @@ Token counts behind each workload are **not** published.
 | `hardware` | string | |
 | `intelligence_index` | number \| null | Artificial Analysis Intelligence Index. |
 | `release_month` | string \| null | `YYYY-MM`. |
+| `output_price_usd_per_mtok` | number \| null | Artificial Analysis list price per 1M output tokens, in USD. The same for every workload. Added in 1.4.0. |
 | `selected_batch_size` | number \| null | Open models only. A point in `batch_sizes`. |
 | `batch_sizes` | number[] \| null | Open models only. The batch sizes measured for this model, increasing; they can differ between models. Added in 1.2.0. |
 | `proxies` | array | `{name, weight}`. Five entries for proxy-estimated models, empty otherwise. |
@@ -85,7 +91,6 @@ Token counts behind each workload are **not** published.
 | `carbon_gco2e.mean` | number | |
 | `carbon_gco2e.sd` | number \| null | Null for open models. |
 | `carbon_gco2e.lo`, `carbon_gco2e.hi` | number \| null | As for energy. Added in 1.3.0. |
-| `cost_usd` | number \| null | Same token basis as energy. |
 | `energy_components_wh` | object | `accelerator`, `host`, `idle`, `cooling`. Sums to `energy_wh.mean`. |
 | `carbon_components_gco2e` | object | `operational`, `embodied`, `construction`. Sums to `carbon_gco2e.mean`. |
 | `batch_curve_wh` | (number \| null)[] | Open models only. Aligned to `batchSizes`; null where the model was not measured at that size. |

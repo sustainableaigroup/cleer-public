@@ -14,7 +14,7 @@ a frozen copy of the three files is also written to data/v1/releases/<release>/.
 """
 import sys, csv, json, math, hashlib, datetime, os, re
 
-SCHEMA = "1.3.0"
+SCHEMA = "1.4.0"
 # How the dashboard labels and explains each range. The 0926 ranges are the arithmetic mean ± 1 SD.
 UNCERTAINTY = {
     "range_label": "1 SD",
@@ -38,6 +38,10 @@ FORBIDDEN = re.compile(
     r"(per[_ ]?token|\bwh_per_\w*token|\be_in\b|\be_out\b|\bintensity\b|"
     r"\bcache_price\w*|\btokens_in\w*|\btokens_out\w*|\buncached\b|"
     r"\bcached_tokens\b|\be_in_wh\w*|\be_out_wh\w*)", re.I)
+# Cost per session (or anything per dollar) is refused too: with public prices it gives away the
+# workload token counts, and from them the per-token factors. The page shows each model's output
+# price per 1M tokens instead (output_price_usd_per_mtok, schema 1.4.0).
+COST = re.compile(r"(cost|per_?usd|per_?dollar)", re.I)
 
 BASES = {"CLEER proxy estimation", "CLEER TPU calibration", "Directly measured"}
 errors, warnings = [], []
@@ -150,6 +154,8 @@ def main():
     for col in rows[0].keys():
         if FORBIDDEN.search(col or ""):
             err(f"IP GUARD: column '{col}' looks like a per-token intensity and must not be published")
+        if COST.search(col or ""):
+            err(f"IP GUARD: column '{col}' is a cost per session or per dollar and must not be published")
 
     models, workloads = {}, {}
     for r in rows:
@@ -166,6 +172,7 @@ def main():
             "confidence": num(r.get("confidence")), "hardware": r.get("hardware"),
             "intelligence_index": num(r.get("aa_intelligence_index")),
             "release_month": (r.get("release_month") or None),
+            "output_price_usd_per_mtok": num(r.get("output_price_usd_per_mtok")),
             "selected_batch_size": num(r.get("selected_batch_size")),
             "batch_sizes": None,
             "proxies": [{"name": r.get(f"proxy_{i}"), "weight": num(r.get(f"proxy_{i}_w"))}
@@ -176,6 +183,12 @@ def main():
             "results_verbosity_adjusted": {}})
 
         is_open = m["kind"] == "Open"
+
+        price = num(r.get("output_price_usd_per_mtok"))
+        if price is not None and not 0 < price < 1000:
+            err(f"{nm} [{key}]: output_price_usd_per_mtok {price} outside plausible range")
+        if m["output_price_usd_per_mtok"] != price:
+            err(f"{nm}: output price differs between workloads")
 
         # --- model development (CAIEC §9.5); the dashboard toggle adds it in the browser ---
         dr, du = num(r.get("dev_ratio")), num(r.get("dev_idle_uplift"))
@@ -208,7 +221,6 @@ def main():
             return {
                 "energy_wh": quantity(p, "energy_wh"),
                 "carbon_gco2e": quantity(p, "carbon_gco2e"),
-                "cost_usd": num(r.get(p + "cost_usd")),
                 "energy_components_wh": dict(zip(("accelerator", "host", "idle", "cooling"), ec)),
                 "carbon_components_gco2e": dict(zip(("operational", "embodied", "construction"), cc)),
             }, ec, cc
@@ -280,7 +292,7 @@ def main():
                 r["energy_wh"]["sd"] is not None or r["carbon_gco2e"]["sd"] is not None
                 for r in m["results"].values()):
             err(f"{m['name']}: open model must not publish a standard deviation")
-        for f in ("intelligence_index", "release_month"):
+        for f in ("intelligence_index", "release_month", "output_price_usd_per_mtok"):
             if m[f] in (None, ""): warn(f"{m['name']}: missing {f}")
         if m["verbosity_factor"] is None:
             if m["results_verbosity_adjusted"]: err(f"{m['name']}: adjusted results without a verbosity_factor")
@@ -292,7 +304,7 @@ def main():
     def walk(o):
         if isinstance(o, dict):
             for k, v in o.items():
-                if FORBIDDEN.search(str(k)):
+                if FORBIDDEN.search(str(k)) or COST.search(str(k)):
                     err(f"IP GUARD: field '{k}' must not be published")
                 walk(v)
         elif isinstance(o, list):

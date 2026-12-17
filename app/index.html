@@ -382,7 +382,6 @@
   .ch-sub{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-top:4px;}
   .ch-count{font-family:var(--mono); font-size:10.5px; color:var(--faint); white-space:nowrap;}
   svg.chart{width:100%; height:auto; display:block;}
-  svg.chart .guide{stroke:#9ab3b8; stroke-width:1; stroke-dasharray:2 4;}
   svg.chart .guidelab{font-family:var(--mono); font-size:9.5px; fill:var(--muted);
     paint-order:stroke fill; stroke:#fff; stroke-width:3px; stroke-linejoin:round;}
   svg.chart .band{fill:none; stroke-width:1.6; stroke-dasharray:5 4;}
@@ -762,7 +761,6 @@ function normalisePayload(payload){
       c:r.carbon_gco2e?.mean,
       csd:r.carbon_gco2e?.sd??null,
       ...range("c",r.carbon_gco2e),
-      cost:r.cost_usd??null,
       ec:[
         r.energy_components_wh?.accelerator,
         r.energy_components_wh?.host,
@@ -790,6 +788,7 @@ function normalisePayload(payload){
       hw:m.hardware,
       intel:m.intelligence_index,
       rel:m.release_month,
+      price:typeof m.output_price_usd_per_mtok==="number"?m.output_price_usd_per_mtok:null,
       batch:m.selected_batch_size,
       batches:Array.isArray(m.batch_sizes)?m.batch_sizes:null,
       proxies:(m.proxies||[]).map(p=>({name:p.name,w:p.weight})),
@@ -906,11 +905,12 @@ const TIERS=["light","typical","heavy"];
 const state={metric:"energy",view:"list",uc:"agentic",tier:"typical",provider:"all",q:"",
   provs:[], sortKey:"value",sortDir:"desc",showClosed:true,showOpen:true,open:null,
   cmpMode:"models",cmpA:"Claude Haiku 4.5",cmpB:"Claude Opus 4.7",cmpW:"chat.typical",
-  chX:"cost",chColour:"provider",chFront:true,chLog:true,
+  chX:"price",chColour:"provider",chFront:true,chLog:true,
   pue:1.45,ci:640,wloc:"us",wcool:"us",asmOpen:false,verb:false,dev:false};
 const $=s=>document.querySelector(s), view=$("#view"), tip=$("#tip");
 const fmt=x=>x==null?"—":(x<0.01?x.toFixed(4):(x<1?x.toFixed(3):(x<10?x.toFixed(2):(x<1000?x.toFixed(1):Math.round(x)))));
-const money=x=>x==null?"—":(x<0.01?"$"+x.toFixed(5):(x<1?"$"+x.toFixed(4):"$"+x.toFixed(2)));
+/* List price per 1M output tokens: $0.19, $1.25, $15 */
+const price=x=>x==null?"—":"$"+(Number.isInteger(x)?x:x.toFixed(2));
 const AIR_FRYER_WATTS = 1500;
 const CAR_GCO2E_PER_MILE = 393;
 const METERS_PER_MILE = 1609.344;
@@ -1073,7 +1073,7 @@ function scaleEC(r){
     curve:r.curve?r.curve.map(v=>typeof v==="number"?v*kE:v):r.curve};
 }
 function val(m,key){ const r=scaled(m.results[key||wkey()],m); if(!r) return null;
-  const k=M(); return {v:r[k.key], sd:r[k.sd], lo:r[k.lo], hi:r[k.hi], comp:r[k.comp], cost:r.cost, curve:r.curve, measured:r.measured,
+  const k=M(); return {v:r[k.key], sd:r[k.sd], lo:r[k.lo], hi:r[k.hi], comp:r[k.comp], curve:r.curve, measured:r.measured,
     ws:r.ws, hw:m.serving==="TPU"?"TPU":"GPU",
     devMult:r.devMult?(state.metric==="carbon"?r.devMult.cc:state.metric==="water"?r.devMult.wc:r.devMult.ec):null}; }
 function confBand(c){
@@ -1091,7 +1091,7 @@ function filtered(){
 function visible(){
   const d=state.sortDir==="asc"?1:-1, v=m=>val(m).v, num=(x,fb)=>x==null?fb:x;
   const cmp={value:(a,b)=>(v(a)-v(b))*d,
-    cost:(a,b)=>(num(val(a).cost,Infinity)-num(val(b).cost,Infinity))*d||v(a)-v(b),
+    price:(a,b)=>(num(a.price,Infinity)-num(b.price,Infinity))*d||v(a)-v(b),
     intel:(a,b)=>(num(a.intel,-1)-num(b.intel,-1))*d||v(a)-v(b),
     release:(a,b)=>String(a.rel||"").localeCompare(String(b.rel||""))*d||v(a)-v(b),
     name:(a,b)=>a.name.localeCompare(b.name)*d}[state.sortKey];
@@ -1129,11 +1129,11 @@ function renderList(){
   const list=visible(); let c=0;
   list.forEach(m=>{const x=val(m); c=Math.max(c,x.hi??x.v);}); c*=1.04;
   const U=M().unit;
-  const KEYS=[["value",U],["cost","cost"],["intel","performance"],["release","release date"],["name","name"]];
-  const HEAD={value:"Ranked by "+state.metric,cost:"Ranked by cost",intel:"Ranked by performance",
+  const KEYS=[["value",U],["price","output price"],["intel","performance"],["release","release date"],["name","name"]];
+  const HEAD={value:"Ranked by "+state.metric,price:"Ranked by output price",intel:"Ranked by performance",
     release:"By release date",name:"By name"};
   const arrow=state.sortDir==="asc"?"↑":"↓";
-  const DIRL={value:["Highest first","Lowest first"],cost:["Highest first","Lowest first"],
+  const DIRL={value:["Highest first","Lowest first"],price:["Highest first","Lowest first"],
     intel:["Highest first","Lowest first"],release:["Newest first","Oldest first"],name:["Z–A","A–Z"]};
   view.innerHTML=`<div class="listhead">
       <span class="lt"><span class="lt-k">${HEAD[state.sortKey]}</span><span class="lt-n">${list.length} model${list.length===1?"":"s"}</span>${
@@ -1158,7 +1158,7 @@ function rowHTML(m,rank,c){
   const meas = has ? '' : (mk>62
     ? `<span class="rmeas left" style="left:${l.toFixed(1)}%">measured</span>`
     : `<span class="rmeas" style="left:${(l+w).toFixed(1)}%">measured</span>`);   // placed beyond the marker's edge, not its centre
-const meta = state.sortKey==="cost"?money(x.cost):(state.sortKey==="intel"?("AAII "+(m.intel??"—")):(state.sortKey==="release"?formatReleaseMonth(m.rel):""));  return `<div class="row${open?' open':''}${isOpen?' k-open':''}" data-m="${m.name.replace(/"/g,'&quot;')}">
+const meta = state.sortKey==="price"?(m.price==null?"":price(m.price)+" / 1M out"):(state.sortKey==="intel"?("AAII "+(m.intel??"—")):(state.sortKey==="release"?formatReleaseMonth(m.rel):""));  return `<div class="row${open?' open':''}${isOpen?' k-open':''}" data-m="${m.name.replace(/"/g,'&quot;')}">
     <button class="row-head" aria-expanded="${open}" aria-label="${m.name}, ${fmt(x.v)} ${U}${has?`, range ${fmt(lo)} to ${fmt(hi)}`:''}">
       <span class="rk">${rank}</span><span class="prov">${m.provider}</span>
       <span class="rname">${m.name}${meta?`<small>${meta}</small>`:''}${has?'':'<small class="rmeas-ph">measured</small>'}</span>
@@ -1220,7 +1220,7 @@ function scarcityHTML(x){
 }
 function tiles(m,x){
   const items=[["basis",m.basis],["hardware",m.hw],["released",formatReleaseMonth(m.rel)],
-    ["performance",m.intel??"—"],["cost / session",money(x.cost)]];
+    ["performance",m.intel??"—"],["output price / 1M tokens",price(m.price)]];
   if(state.verb&&m.verb!=null) items.push(["verbosity vs median","×"+m.verb.toFixed(2)]);
   return items.map(a=>{
     if(a[0]==="performance"){
@@ -1470,19 +1470,19 @@ function batchChart(m,x){
   return s;
 }
 /* ---------- chart view ---------- */
-const XT={cost:"Cost per session (USD)",intel:"Artificial Analysis Intelligence Index",release:"Release date"};
-const XN={cost:"Cost",intel:"Performance",release:"Release Date"};
+const XT={price:"Output price (USD per 1M tokens)",intel:"Artificial Analysis Intelligence Index",release:"Release date"};
+const XN={price:"Price",intel:"Performance",release:"Release Date"};
 function chartPts(){
   const k=wkey();
   return filtered().map(m=>{
     const r=scaled(m.results[k],m); if(!r) return null;
     const y=r[M().key];
-    let x = state.chX==="cost"?r.cost : state.chX==="intel"?m.intel : relNum(m.rel);
+    let x = state.chX==="price"?m.price : state.chX==="intel"?m.intel : relNum(m.rel);
     return (x==null||y==null)?null:{m,x,y,rel:m.rel};
   }).filter(Boolean);
 }
 function frontier(pts){
-  // Higher x is "better" only for performance; lower x is "better" for cost and release.
+  // Higher x is "better" only for performance; lower x is "better" for price and release.
   const xAscendingIsBetter = state.chX !== "intel";
   const s=[...pts].sort((a,b)=> xAscendingIsBetter ? a.x-b.x : b.x-a.x);
   const out=[]; let best=Infinity;
@@ -1490,35 +1490,6 @@ function frontier(pts){
   // Keep frontier points in ascending-x order for drawing/labeling regardless of scan direction.
   return out.sort((a,b)=>a.x-b.x);
 }
-/* Cost axis: diagonal guides of constant energy (or carbon) per dollar */
-function costGuides(pts,X,Y,b){
-  const U=M().unit;
-  const ratios=pts.map(p=>p.y/p.x).filter(r=>r>0&&Number.isFinite(r));
-  if(!ratios.length) return "";
-  const e0=Math.floor(Math.log10(Math.min(...ratios)));
-  const e1=Math.ceil(Math.log10(Math.max(...ratios)));
-  const step=Math.max(1,Math.ceil((e1-e0+1)/5));           // at most ~5 lines
-  const fmtK=k=>k>=1?k.toLocaleString("en-US"):String(+k.toPrecision(1));
-  let s=`<defs><clipPath id="plotClip"><rect x="${b.pL}" y="${b.pT}" width="${b.pw}" height="${b.ph}"/></clipPath></defs>`;
-  let lines="", labs="";
-  for(let e=e0;e<=e1;e+=step){
-    const k=Math.pow(10,e), xa=Math.max(b.x0,1e-9), xb=b.x1;
-    lines+=`<line class="guide" x1="${X(xa).toFixed(1)}" y1="${Y(k*xa).toFixed(1)}" x2="${X(xb).toFixed(1)}" y2="${Y(k*xb).toFixed(1)}"/>`;
-    // label where the line leaves the plot: top edge, else right edge
-    const xTop=b.y1/k;
-    if(xTop>=xa&&xTop<=xb){
-      labs+=`<text class="guidelab" x="${(X(xTop)+4).toFixed(1)}" y="${(b.pT+12).toFixed(1)}">${fmtK(k)} ${U}/$</text>`;
-    }else{
-      const yr=Y(k*xb);
-      if(yr>=b.pT&&yr<=b.pT+b.ph)
-        labs+=`<text class="guidelab" x="${(b.pL+b.pw-4).toFixed(1)}" y="${(yr-5).toFixed(1)}" text-anchor="end">${fmtK(k)} ${U}/$</text>`;
-    }
-  }
-  s+=`<g clip-path="url(#plotClip)">${lines}</g>${labs}`;
-  s+=`<text class="guidelab" x="${(b.pL+b.pw-8).toFixed(1)}" y="${(b.pT+b.ph-8).toFixed(1)}" text-anchor="end">Lines show constant ${U} per dollar. Prices include margin, not only compute.</text>`;
-  return s;
-}
-
 /* Release axis: "most efficient to date" staircase per capability band */
 const BANDS=[
   {lo:-Infinity,hi:20,label:"Performance < 20",  col:"#8FBFC3"},
@@ -1582,7 +1553,7 @@ function renderChart(){
       <div class="pgrp"><span class="plab">Display</span>
         <label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> ${
           {intel:"Efficiency frontier",
-           cost:cap(M().word)+" per $ guides",
+           price:"Lowest at each price",
            release:"Release by performance"}[state.chX]}</label>
         <label class="sw"><input type="checkbox" id="swLog" ${state.chLog?"checked":""}> Log scale</label>
       </div>
@@ -1608,7 +1579,7 @@ function drawChart(){
   if(!pts.length){svg.innerHTML=`<text class="axt" x="${W/2}" y="${H/2}" text-anchor="middle">no models match</text>`;
     $("#chLegend").innerHTML="";return;}
   const ys=pts.map(p=>p.y), xs=pts.map(p=>p.x);
-  const logY=state.chLog, logX=state.chLog&&state.chX==="cost";
+  const logY=state.chLog, logX=state.chLog&&state.chX==="price";
   let y0=Math.min(...ys),y1=Math.max(...ys),x0=Math.min(...xs),x1=Math.max(...xs);
   if(logY){y0=Math.pow(10,Math.floor(Math.log10(y0)));y1=Math.pow(10,Math.ceil(Math.log10(y1)));}
   else{const p=(y1-y0)*0.08;y0=Math.max(0,y0-p);y1+=p;}
@@ -1623,7 +1594,7 @@ function drawChart(){
   (logX?logTicks(x0,x1):linTicks(x0,x1,state.chX==="release"?6:7)).forEach(v=>{const x=X(v);
     if(x<pL-1||x>pL+pw+1)return;
     s+=`<line class="grid" x1="${x.toFixed(1)}" y1="${pT}" x2="${x.toFixed(1)}" y2="${pT+ph}"/>`;
-    let lb=state.chX==="cost"?("$"+(v<1?v.toFixed(v<0.01?3:2):v.toFixed(0)))
+    let lb=state.chX==="price"?("$"+(v<1?+v.toPrecision(2):v.toFixed(0)))
       :state.chX==="release"?(Math.floor(v)+"-"+String(Math.round((v%1)*12)+1).padStart(2,"0")):String(v);
     s+=`<text class="tick" x="${x.toFixed(1)}" y="${(pT+ph+17).toFixed(1)}" text-anchor="middle">${lb}</text>`;});
   s+=`<line class="axline" x1="${pL}" y1="${pT+ph}" x2="${W-pR}" y2="${pT+ph}"/>`;
@@ -1636,14 +1607,16 @@ function drawChart(){
     const g=jit[p.rel],i=g.indexOf(p),n=g.length; return X(p.x)+(n>1?(i-(n-1)/2)*5.2:0);};
   const overlay=state.chFront;
   let fr=[];
-  if(overlay&&state.chX==="intel"){
+  const fronted=state.chX==="intel"||state.chX==="price";
+  if(overlay&&fronted){
     fr=frontier(pts);
     if(fr.length>1){
       s+=`<polyline class="front" points="${fr.map(p=>`${px(p).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}"/>`;
-      s+=`<text class="frontlab" x="${pL+10}" y="${pT+ph-12}">efficiency frontier</text>`;
+      s+=`<text class="frontlab" x="${pL+10}" y="${pT+ph-12}">${state.chX==="price"?"lowest "+M().word+" at each price":"efficiency frontier"}</text>`;
     }
   }
-  if(overlay&&state.chX==="cost") s+=costGuides(pts,X,Y,{x0,x1,y0,y1,pL,pT,pw,ph});
+  if(state.chX==="price")
+    s+=`<text class="guidelab" x="${(pL+pw-8).toFixed(1)}" y="${(pT+ph-8).toFixed(1)}" text-anchor="end">List price per 1M output tokens, Artificial Analysis. Prices include margin, not only compute.</text>`;
   if(overlay&&state.chX==="release"){
     const r=bandRecords(pts,px,Y,{pL,pT,pw,ph});
     s+=r.svg; fr=r.records;                                        // enlarges record-setting dots
@@ -1655,7 +1628,7 @@ function drawChart(){
       ? `<circle data-i="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?6:4.8}" fill="#fff" stroke="${col}" stroke-width="2.1"/>`
       : `<circle data-i="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?5.8:4.4}" fill="${col}" stroke="#fff" stroke-width="1.3"/>`;
   });
-  if(overlay&&state.chX==="intel"){
+  if(overlay&&fronted){
     const placed=[];
     const candidates=[
       {dx:18,dy:-18,anchor:"start"}, {dx:18,dy:25,anchor:"start"},
@@ -1695,7 +1668,7 @@ function drawChart(){
   svg.querySelectorAll("circle[data-i]").forEach(c=>{
     const p=pts[+c.dataset.i];
     c.addEventListener("mouseenter",e=>{tip.style.display="block";
-      tip.textContent=`${p.m.name}: ${fmt(p.y)} ${U}`;});
+      tip.textContent=`${p.m.name}: ${fmt(p.y)} ${U}${state.chX==="price"?` · ${price(p.x)} / 1M output tokens`:""}`;});
     c.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+13)+"px";tip.style.top=(e.clientY-30)+"px";});
     c.addEventListener("mouseleave",()=>{tip.style.display="none";});
   });
@@ -1854,7 +1827,7 @@ function wireList() {
     });
     sd.querySelectorAll('input[name="sk"]').forEach(r => r.addEventListener("change", () => {
       state.sortKey = r.value;
-      state.sortDir = r.value === "value" || r.value === "name" || r.value === "cost" ? "asc" : "desc";
+      state.sortDir = r.value === "value" || r.value === "name" || r.value === "price" ? "asc" : "desc";
       render(); reopenSort();
     }));
     sd.querySelectorAll('input[name="sd"]').forEach(r => r.addEventListener("change", () => {
