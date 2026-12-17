@@ -8,6 +8,16 @@ AI inference for closed and open models. Methodology: [CLEER Technical Report](h
 Data releases follow the CLEER version (e.g. CLEER-Text-0926) with quarterly updates; dashboard
 features may be updated between data releases.
 
+### 2026-12-17 · Output price in place of cost per session
+- The chart's price axis and the model cards now show each model's **output price per 1M
+  tokens** (Artificial Analysis), the same for every session type. Cost per session is no
+  longer shown or published.
+- On the price chart, the "per $" guide lines are replaced by a frontier: the models that no
+  cheaper model beats on the metric shown.
+- Data schema 1.4.0: `cost_usd` is removed from `results` and `results_verbosity_adjusted`;
+  each model has `output_price_usd_per_mtok`. The CSV drops `cost_usd`, `energy_wh_per_usd` and
+  their `vadj_` copies.
+
 ### 2026-12-17 · Water (CAIWC-1226)
 - Added **Water** as a third metric, from the
   [Closed AI Water Calculation](https://reports.sustainableaigroup.com/ai-water/) (CAIWC-1226):
