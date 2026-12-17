@@ -71,7 +71,7 @@ Where a source does not distinguish cache writes from uncached input, no adjustm
 
 ### 2.1 Serving region
 
-Billing exports and usage APIs show a region for most cloud usage, but that is usually the region the request was sent to or billed in, not where the model ran. Cross-region inference, global and data-zone deployments, and global endpoints route each request to whichever data center has capacity, within a geography or anywhere. Set `data_center_region` only where the platform confirms that inference ran in that region; otherwise leave it null and record `inference_scope`.
+Billing exports and usage APIs show a region for most cloud usage, but that is usually the region the request was sent to or billed in, not where the model ran. Cross-region inference, global and data-zone deployments, and global endpoints route each request to whichever data center has capacity, within a geography or anywhere. Set `data_center_region` only where the platform confirms that inference ran in that region; otherwise leave it null and record `inference_scope`. The provider documentation behind each row, with the date it was last checked, is in SAIG's public [inference scope table](https://github.com/sustainableaigroup/ai-emissions/blob/main/data/regions/inference-scope.csv).
 
 | Platform and routing | How it shows in usage data | Where inference runs | `data_center_region` | `inference_scope` |
 | --- | --- | --- | --- | --- |
@@ -83,11 +83,13 @@ Billing exports and usage APIs show a region for most cloud usage, but that is u
 | Azure, Global deployment | `Gl`, `Glbl` or `glbl` in the meter: `…gpt 4.1 Inp glbl Tokens - US East` | Any Azure region where the model is deployed | Null | `global` |
 | Google Vertex AI, regional endpoint | Location in the endpoint: `us-central1` | Within the country or multi-region of that location, not necessarily that region | Null | `geo:us` (European locations: `geo:eu`) |
 | Google Vertex AI, multi-region or global endpoint | Location `us`, `eu` or `global` | The multi-region, or anywhere | Null | `geo:us`, `geo:eu` or `global` |
-| Claude API | `inference_geo` on the request and in the response's usage | `"us"`: US only; `"global"` (default): any geography | Null | `geo:us` or `global` |
+| Claude API and Claude Platform on AWS | `inference_geo` on the request (or the workspace default) and in the response's usage | `"us"`: US only; `"global"` (default): any geography | Null | `geo:us` or `global` |
 | OpenAI API | Regional domain (`eu.api.openai.com`) and the project's residency region | Within that region where it supports regional processing; otherwise anywhere | Null | `geo:eu` and so on, or `global` |
 | Tools and exports with no location (Cursor, OpenAI usage export) | None | Unknown | Null | Null |
 
 Read the routing from the model ID or deployment type, not from the price tier. In Bedrock line items, "Regional" marks the geographic price tier as opposed to the global one; it does not mean the request stayed in the region named on the line. Azure meter suffixes are display names: convert them to region codes (`SE Central` = `swedencentral`, `US East 2` = `eastus2`, `DE West Central` = `germanywestcentral`, `EU West` = `westeurope`).
+
+Claude on Amazon Bedrock, Google Cloud (Google managed) and Microsoft Foundry ignores `inference_geo`: the platform's rows above apply. On Foundry, a US Data Zone deployment keeps inference in the US.
 
 The processing region can sometimes be recovered per request. For Bedrock cross-region inference, AWS CloudTrail records it in `additionalEventData.inferenceRegion` in the source region's log. Where you aggregate usage from those logs, set `data_center_region` from that field and `inference_scope` to `region`.
 
@@ -323,7 +325,14 @@ A third table, `regional_factors.csv`, gives factors for the cloud regions that 
 
 A regional row replaces only the inference leg's grid, PUE and water factors (§5, Steps 2, 3 and 7). Development keeps the provider table values, because development does not run in the region that served your requests. Host and idle uplifts, construction, embodied hardware and embodied water also stay at provider table values. A blank regional value falls back to the provider table value for that factor alone.
 
-US regions use the region's eGRID subregion with the same generation-plus-upstream method as the national default (CAIEC §6.3). Other regions use Ember's lifecycle intensity for the country. Both include grid losses at the CAIEC national rate. In the current table `grid_ci_mb_gco2e_per_kwh`, the PUE fields and the water fields are blank for every region, so those factors come from the provider table and market-based equals location-based.
+US regions use the region's eGRID subregion with the same generation-plus-upstream method as the national default (CAIEC §6.3). Other regions use Ember's lifecycle intensity for the country; Québec, which Ember does not cover, uses its own generation mix with Ember's Canadian intensity for each source. All include grid losses at the CAIEC national rate.
+
+In the current table:
+
+- `pue` is given where the provider reports a measured PUE for the region or for the campus serving it (AWS and Google regions), at rung 1. Azure regions keep the provider table value, because Microsoft reports only continent-wide figures.
+- `wue_site_l_per_kwh_it` is given for AWS regions, converted from reported withdrawal to consumption as in CAIWC §7.
+- `ewif_l_per_kwh` is given where the region's grid zone has a CAIWC regional factor (CAIWC §4.2), including rows where `onsite_gas_documented` is TRUE, because for water the grid factor is the conservative case (CAIWC §4.5).
+- `grid_ci_mb_gco2e_per_kwh` and the scarcity factors are blank, so market-based equals location-based and scarcity factors come from the provider table.
 
 ## 5. Calculation
 
