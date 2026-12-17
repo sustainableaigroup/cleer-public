@@ -28,6 +28,7 @@ AA_SNAPSHOT = "2026-09"
 DATA_UPDATED = "2026-09-29"   # date of the current data release
 RELEASE = None                # e.g. "1226"; set from release.json
 WATER = None                  # CAIWC version once water is published
+WATER_FACTORS = None          # the report's default water factors, for the page (release.json water_factors)
 VPREFIX = "vadj_"             # verbosity-adjusted copies of the result columns
 BATCHES = [32, 64, 128, 256, 384]   # the fixed curve columns before 1.2.0 (curve_b32_wh ...)
 OUT_DIR = os.path.join("data", "v1")
@@ -84,7 +85,7 @@ def read_curve(r, nm, key):
 
 def load_release():
     """Read data/v1/release.json (written by CLEER Manager) if it exists."""
-    global ENGINE, ACCOUNTING, AA_SNAPSHOT, DATA_UPDATED, RELEASE, WATER
+    global ENGINE, ACCOUNTING, AA_SNAPSHOT, DATA_UPDATED, RELEASE, WATER, WATER_FACTORS
     p = os.path.join(OUT_DIR, "release.json")
     if not os.path.exists(p):
         return
@@ -96,6 +97,38 @@ def load_release():
     DATA_UPDATED = rel.get("data_updated", DATA_UPDATED)
     RELEASE = rel.get("release") or None
     WATER = rel.get("water") or None
+    WATER_FACTORS = check_water_factors(rel.get("water_factors"))
+
+
+def check_water_factors(w):
+    """Water factors the page uses to compute water from the energy parts. Litres
+    per kWh and AWARE factors only; anything else is refused."""
+    if w is None:
+        return None
+    if not WATER:
+        err("release.json: water_factors given but water (the CAIWC version) is blank")
+        return None
+    flat = {"wue_l_per_kwh_it": 10, "ewif_l_per_kwh": 20, "aware_cf_us": 100}
+    by_hw = {"emb_l_per_kwh_accel": 5, "emb_aware_l_eq_per_kwh_accel": 200}
+    unknown = set(w) - set(flat) - set(by_hw) - {"version"}
+    if unknown:
+        err(f"release.json: water_factors has unexpected keys {sorted(unknown)}")
+    if w.get("version") != WATER:
+        err(f"release.json: water_factors version {w.get('version')!r} is not {WATER!r}")
+    out = {"version": WATER}
+    def ok(name, v, top):
+        if not isinstance(v, (int, float)) or isinstance(v, bool) or not (0 <= v <= top):
+            err(f"release.json: water_factors {name} = {v!r} is not a number between 0 and {top}")
+            return False
+        return True
+    for k, top in flat.items():
+        if ok(k, w.get(k), top): out[k] = w[k]
+    for k, top in by_hw.items():
+        d = w.get(k) if isinstance(w.get(k), dict) else {}
+        if set(d) != {"GPU", "TPU"}:
+            err(f"release.json: water_factors {k} should have GPU and TPU")
+        out[k] = {hw: d[hw] for hw in ("GPU", "TPU") if hw in d and ok(f"{k}.{hw}", d[hw], top)}
+    return out
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", DATA_UPDATED or ""):
         err(f"release.json: data_updated '{DATA_UPDATED}' is not YYYY-MM-DD")
     if RELEASE is not None and not re.fullmatch(r"\d{4}", RELEASE):
@@ -283,6 +316,7 @@ def main():
                         "capability_and_cost_source": "Artificial Analysis",
                         "capability_and_cost_snapshot": AA_SNAPSHOT},
         "uncertainty": UNCERTAINTY,
+        **({"water": WATER_FACTORS} if WATER_FACTORS else {}),
         "scenario": {"grid": "behind-the-meter gas", "grid_gco2e_per_kwh": 640,
                      "facility": "US-average data center",
                      "note": "One documented scenario. The methodology supports alternatives."},

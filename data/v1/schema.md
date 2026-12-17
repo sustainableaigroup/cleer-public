@@ -38,6 +38,7 @@ defect — the build script fails on it.
 | `uncertainty.range_label` | string | Short name for the range in `lo`/`hi`, e.g. `1 SD`. Added in 1.3.0. |
 | `uncertainty.description` | string | One or two sentences explaining the range, for display. Added in 1.3.0. |
 | `scenario` | object | The single documented energy and carbon scenario. |
+| `water` | object \| absent | Optional. Water factors from the Closed AI Water Calculation: `version`, `wue_l_per_kwh_it`, `ewif_l_per_kwh`, `aware_cf_us`, and `emb_l_per_kwh_accel` and `emb_aware_l_eq_per_kwh_accel`, each keyed `GPU` and `TPU`. Copied by `build_data.py` from `water_factors` in `release.json`, which CLEER Manager writes when water is live. When absent, the dashboard uses the CAIWC-1226 defaults. Water is computed in the page from `energy_components_wh`; the payload carries no water results. |
 | `batchSizes` | number[] | The five standard batch sizes, for `batch_curve_wh`, in order. Each open model's measured sizes are in `models[].batch_sizes`. |
 | `workloads` | object | Keyed `{use_case}.{tier}`, lowercase. |
 | `models` | array | One entry per model, sorted by name. |
@@ -97,3 +98,4 @@ Token counts behind each workload are **not** published.
 - **Confidence bands**: >0.85 strong, 0.55–0.85 good, 0.30–0.55 weaker, <0.30 extrapolated.
 - **One workload for every model by default.** In `results`, differences reflect the model, not usage, and verbosity is held constant. `results_verbosity_adjusted` relaxes that for output tokens only.
 - **Figures are estimates** under one documented scenario, each with a range (`lo`–`hi`).
+- **Water** is freshwater consumed per session, in mL: accelerator energy × chip-making water, IT energy × WUE, and facility energy × water per kWh of electricity (all in Wh × L/kWh = mL). Its range keeps the energy range's size relative to the estimate.
