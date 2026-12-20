@@ -38,7 +38,7 @@ serving providers of open-weight models and a default.
 | --- | --- |
 | `cleer_model_factors.csv` | Energy per input, cached input and output token for every model covered: each an estimate with a range, and a proxy-quality score |
 | `provider_factors.csv` | Per provider: server and idle uplifts, PUE, grid carbon intensity, construction and hardware emissions, model-development ratio and water factors, each with its evidence tier |
-| `regional_factors.csv` | Grid factors by cloud region, with columns for market-based grid, PUE and water factors, for usage with a confirmed serving region. Revised when its sources change |
+| `regional_factors.csv` | Location-based grid, PUE and water factors by cloud region, for usage with a confirmed serving region. Revised when its sources change |
 | `spec.md` | The CLEER Implementation Specification: usage fields, model-name matching, the calculation, validation checks and assumptions |
 | `cleer_reference.py` | A reference implementation in Python (standard library only), with sample usage |
 | `reference_case.json` | A test case with expected values, to check your own implementation end to end |

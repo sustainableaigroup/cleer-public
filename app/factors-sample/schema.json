@@ -21,7 +21,7 @@
         {
           "name": "provider",
           "type": "string",
-          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
+          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (such as anthropic, google or openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
         },
         {
           "name": "hardware_class",
@@ -133,7 +133,7 @@
         {
           "name": "provider",
           "type": "string",
-          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
+          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (such as anthropic, google or openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
         },
         {
           "name": "hardware_class",
@@ -193,7 +193,7 @@
         {
           "name": "dev_ratio_rung",
           "type": "integer",
-          "description": "Evidence tier. 1 = provider disclosure, 2 = third-party reconstruction from published financial results, 3 = cross-provider proxy"
+          "description": "Evidence tier (CAIEC \u00a79.4). 1 = provider disclosure of development and serving energy, 2 = provider life-cycle assessment separating development from serving, 3 = provider audited financial disclosure separating serving compute from total compute, 4 = sector ratio derived from tier-3 evidence"
         },
         {
           "name": "dev_idle_uplift",
@@ -289,11 +289,6 @@
           "description": "Location-based grid intensity for the region, lifecycle (generation plus upstream fuel supply), including grid losses, as in CAIEC \u00a76.3. Shown on every row, including rows where onsite_gas_documented is TRUE"
         },
         {
-          "name": "grid_ci_mb_gco2e_per_kwh",
-          "type": "number",
-          "description": "Market-based grid intensity for the region. Blank where no market-based factor is supported; market-based then equals location-based"
-        },
-        {
           "name": "grid_ci_rung",
           "type": "integer",
           "description": "Evidence tier of the grid factors"
@@ -341,7 +336,7 @@
         {
           "name": "source",
           "type": "string",
-          "description": "Where the region's values come from"
+          "description": "Where the region's values come from. On rows where onsite_gas_documented is TRUE it names the gas site and links the evidence for the generation and for the provider's link to it"
         }
       ]
     }
