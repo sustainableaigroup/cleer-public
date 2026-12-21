@@ -1,5 +1,5 @@
 cleer_version,cleer_model_id,provider,hardware_class,energy_per_input_token_wh_mean,energy_per_input_token_wh_lo,energy_per_input_token_wh_hi,energy_per_input_token_gsd,energy_per_input_token_wh_sd,energy_per_cached_input_token_wh_mean,energy_per_cached_input_token_wh_lo,energy_per_cached_input_token_wh_hi,energy_per_cached_input_token_gsd,energy_per_cached_input_token_wh_sd,energy_per_output_token_wh_mean,energy_per_output_token_wh_lo,energy_per_output_token_wh_hi,energy_per_output_token_gsd,energy_per_output_token_wh_sd,proxy_confidence,alias,open_weight
-CLEER-Text-SAMPLE,example-large,lab-a,gpu-served,2.61E-06,1.70E-06,3.52E-06,1.440,9.85E-07,2.53E-07,1.64E-07,3.41E-07,1.440,9.54E-08,7.51E-05,3.19E-05,1.16E-04,1.910,5.41E-05,0.700,,FALSE
-CLEER-Text-SAMPLE,example-small,lab-a,gpu-served,6.93E-07,4.18E-07,9.65E-07,1.520,3.03E-07,6.90E-08,4.16E-08,9.61E-08,1.520,3.02E-08,1.99E-05,9.83E-06,2.97E-05,1.740,1.19E-05,0.600,example-small-latest,FALSE
-CLEER-Text-SAMPLE,example-flash,lab-b,tpu-served,1.01E-06,6.93E-07,1.32E-06,1.380,3.33E-07,2.53E-07,1.74E-07,3.31E-07,1.380,8.35E-08,2.95E-05,2.03E-05,3.86E-05,1.380,9.74E-06,,,FALSE
-CLEER-Text-SAMPLE,example-open-120b,lab-c,gpu-served,3.30E-07,,,,,3.30E-08,,,,,9.23E-06,,,,,,,TRUE
+CLEER-Text-SAMPLE,example-large,lab-a,gpu-served,2.36E-06,1.54E-06,3.19E-06,1.440,8.92E-07,2.36E-07,1.54E-07,3.19E-07,1.440,8.92E-08,7.19E-05,3.05E-05,1.11E-04,1.910,5.19E-05,0.700,,FALSE
+CLEER-Text-SAMPLE,example-small,lab-a,gpu-served,6.40E-07,3.86E-07,8.91E-07,1.520,2.80E-07,6.45E-08,3.89E-08,8.98E-08,1.520,2.82E-08,1.91E-05,9.41E-06,2.85E-05,1.740,1.14E-05,0.600,example-small-latest,FALSE
+CLEER-Text-SAMPLE,example-flash,lab-b,tpu-served,9.45E-07,6.50E-07,1.24E-06,1.380,3.12E-07,2.46E-07,1.69E-07,3.22E-07,1.380,8.12E-08,2.73E-05,1.88E-05,3.58E-05,1.380,9.03E-06,,,FALSE
+CLEER-Text-SAMPLE,example-open-120b,lab-c,gpu-served,3.08E-07,,,,,3.08E-08,,,,,8.59E-06,,,,,,,TRUE
