@@ -11,62 +11,62 @@
         {
           "name": "cleer_version",
           "type": "string",
-          "description": "Version of methodology, with modality (text) and month of release (MMYY)"
+          "description": "Version of the table: modality (text) and release (MMYY)"
         },
         {
           "name": "cleer_model_id",
           "type": "string",
-          "description": "Join key to model_name"
+          "description": "Join key for model_name (\u00a73)"
         },
         {
           "name": "provider",
           "type": "string",
-          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
+          "description": "Join key to the provider table. For a closed model, the company that built it (anthropic, google, openai), not the platform that billed it: Claude on Amazon Bedrock is anthropic, and OpenAI models on Azure are openai. For an open-weight model (open_weight = TRUE), the provider row is chosen from tool (below)"
         },
         {
           "name": "hardware_class",
           "type": "string",
-          "description": "Cross-check against the provider table"
+          "description": "Checked against the provider row (\u00a77)"
         },
         {
           "name": "energy_per_input_token_wh_mean",
           "type": "number",
-          "description": "Estimate: Wh per uncached input token. Use this in every calculation"
+          "description": "Estimate, Wh per uncached input token. Use it in every calculation"
         },
         {
           "name": "energy_per_input_token_wh_lo",
           "type": "number",
-          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "Low end of the 1 standard deviation range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_input_token_wh_hi",
           "type": "number",
-          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "High end of the 1 standard deviation range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_input_token_gsd",
           "type": "number",
-          "description": "Geometric standard deviation, the factor that sets the range. Blank on open-weight rows"
+          "description": "Geometric standard deviation, which sets the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_input_token_wh_sd",
           "type": "number",
-          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
+          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a76.2). Blank on open-weight rows"
         },
         {
           "name": "energy_per_cached_input_token_wh_mean",
           "type": "number",
-          "description": "Estimate: Wh per cached (cache-read) input token. Use this in every calculation"
+          "description": "Estimate, Wh per cached input token. Use it in every calculation"
         },
         {
           "name": "energy_per_cached_input_token_wh_lo",
           "type": "number",
-          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "Low end of the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_cached_input_token_wh_hi",
           "type": "number",
-          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "High end of the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_cached_input_token_gsd",
@@ -76,22 +76,22 @@
         {
           "name": "energy_per_cached_input_token_wh_sd",
           "type": "number",
-          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
+          "description": "Standard deviation in Wh (\u00a76.2). Blank on open-weight rows"
         },
         {
           "name": "energy_per_output_token_wh_mean",
           "type": "number",
-          "description": "Estimate: Wh per output token. Use this in every calculation"
+          "description": "Estimate, Wh per output token. Use it in every calculation"
         },
         {
           "name": "energy_per_output_token_wh_lo",
           "type": "number",
-          "description": "Low end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "Low end of the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_output_token_wh_hi",
           "type": "number",
-          "description": "High end of the range (1 standard deviation). Blank on open-weight rows"
+          "description": "High end of the range. Blank on open-weight rows"
         },
         {
           "name": "energy_per_output_token_gsd",
@@ -101,12 +101,12 @@
         {
           "name": "energy_per_output_token_wh_sd",
           "type": "number",
-          "description": "Standard deviation in Wh, for adding up uncertainty (\u00a75). Blank on open-weight rows"
+          "description": "Standard deviation in Wh (\u00a76.2). Blank on open-weight rows"
         },
         {
           "name": "proxy_confidence",
           "type": "number",
-          "description": "Quality of the architectural match underlying the estimate. Blank where no proxy is used"
+          "description": "How closely the open models used as proxies match this model's architecture, from 0 to 1. Blank where no proxy is used"
         },
         {
           "name": "alias",
@@ -116,7 +116,7 @@
         {
           "name": "open_weight",
           "type": "boolean",
-          "description": "Model weights are public. Join on the serving provider, not the builder (\u00a72)"
+          "description": "The model's weights are public. Joins on the serving provider (\u00a72.1)"
         }
       ]
     },
@@ -133,42 +133,42 @@
         {
           "name": "provider",
           "type": "string",
-          "description": "Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (open_weight = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC \u00a79.5)"
+          "description": "Join key to the provider table. For a closed model, the company that built it (anthropic, google, openai), not the platform that billed it: Claude on Amazon Bedrock is anthropic, and OpenAI models on Azure are openai. For an open-weight model (open_weight = TRUE), the provider row is chosen from tool (below)"
         },
         {
           "name": "hardware_class",
           "type": "string",
-          "description": "Cross-check against the provider table"
+          "description": "Checked against the provider row (\u00a77)"
         },
         {
           "name": "host_uplift",
           "type": "number",
-          "description": "Server beyond the accelerator: CPU, memory, networking, power supply losses"
+          "description": "Server energy beyond the accelerator: CPU, memory, networking, power supply losses"
         },
         {
           "name": "idle_uplift",
           "type": "number",
-          "description": "Machines provisioned but not actively serving"
+          "description": "Machines provisioned but not serving requests"
         },
         {
           "name": "pue",
           "type": "number",
-          "description": "Cooling and power distribution"
+          "description": "Power usage effectiveness: cooling and power distribution"
         },
         {
           "name": "pue_rung",
           "type": "integer",
-          "description": "Which evidence tier the PUE came from (1 best, 3 default)"
+          "description": "Evidence tier of pue, 1 best, 3 default (\u00a78.2)"
         },
         {
           "name": "grid_ci_gco2e_per_kwh",
           "type": "number",
-          "description": "Electricity carbon intensity"
+          "description": "Carbon intensity of the electricity, location-based, lifecycle"
         },
         {
           "name": "grid_ci_rung",
           "type": "integer",
-          "description": "Evidence tier, 1 best, 4 = documented behind-the-meter gas generation"
+          "description": "Evidence tier of the grid factor, 1 best; 4 = behind-the-meter gas generation (\u00a78.1)"
         },
         {
           "name": "construction_gco2e_per_kwh",
@@ -183,22 +183,22 @@
         {
           "name": "dev_ratio",
           "type": "number",
-          "description": "Model development accelerator energy per unit of inference accelerator energy, for that provider"
+          "description": "Development accelerator energy per unit of inference accelerator energy, for this provider"
         },
         {
           "name": "dev_ratio_rel_sd",
           "type": "number",
-          "description": "Relative standard deviation on dev_ratio, carried as a fraction. Set to 0.00 in the current version: uncertainty in dev_ratio is covered by the systematic scenario analysis in CAIEC (\u00a711.2) and is not added to the per-row uncertainty. The field is kept so a statistical value can be added later without a schema change"
+          "description": "Relative standard deviation of dev_ratio. 0.00 in the current version: CAIEC covers its uncertainty with scenarios (CAIEC \u00a711.2), and the field is ready for a statistical value"
         },
         {
           "name": "dev_ratio_rung",
           "type": "integer",
-          "description": "Evidence tier. 1 = provider disclosure, 2 = third-party reconstruction from published financial results, 3 = cross-provider proxy"
+          "description": "Evidence tier (\u00a78.3)"
         },
         {
           "name": "dev_idle_uplift",
           "type": "number",
-          "description": "Idle and provisioned-capacity uplift for the development chain"
+          "description": "Idle uplift for development compute"
         },
         {
           "name": "CAIWC_version",
@@ -213,17 +213,17 @@
         {
           "name": "wue_rung",
           "type": "integer",
-          "description": "Evidence tier for the on-site factor. 1 = site figure, 2 = provider figure covering this capacity, 3 = default"
+          "description": "Evidence tier of the on-site factor: 1 = site figure, 2 = provider figure covering this capacity, 3 = default"
         },
         {
           "name": "ewif_l_per_kwh",
           "type": "number",
-          "description": "Water consumed at power plants per kWh of electricity drawn by the facility"
+          "description": "Water consumed at power plants per kWh of electricity the facility draws"
         },
         {
           "name": "ewif_rung",
           "type": "integer",
-          "description": "Evidence tier for the generation factor. 1 = regional factor for the serving region, 2 = provider disclosure, 3 = default"
+          "description": "Evidence tier of the generation factor: 1 = regional factor for the serving region, 2 = provider disclosure, 3 = default"
         },
         {
           "name": "emb_water_l_per_kwh_accel",
@@ -233,22 +233,22 @@
         {
           "name": "emb_water_rung",
           "type": "integer",
-          "description": "Evidence tier for the embodied factors. 1 = provider figure, 2 = published data for this hardware class, 3 = proxy from another class"
+          "description": "Evidence tier of the manufacturing factors: 1 = provider figure, 2 = published data for this hardware class, 3 = proxy from another class"
         },
         {
           "name": "aware_cf_onsite",
           "type": "number",
-          "description": "AWARE 2.0 scarcity factor where on-site water is used, in litres world-equivalent per litre"
+          "description": "AWARE 2.0 scarcity factor where the data center draws its water, in liters world-equivalent per liter"
         },
         {
           "name": "aware_cf_generation",
           "type": "number",
-          "description": "AWARE 2.0 scarcity factor where power-plant water is used, in litres world-equivalent per litre"
+          "description": "AWARE 2.0 scarcity factor where the power plants draw their water, in liters world-equivalent per liter"
         },
         {
           "name": "emb_water_aware_l_eq_per_kwh_accel",
           "type": "number",
-          "description": "Scarcity-weighted manufacturing water per accelerator kWh, in litres world-equivalent"
+          "description": "Scarcity-weighted manufacturing water per accelerator kWh, in liters world-equivalent"
         }
       ]
     },
@@ -266,12 +266,12 @@
         {
           "name": "regional_CAIWC_version",
           "type": "string",
-          "description": "CAIWC version in which the water values were last revised. Blank in a table without water factors"
+          "description": "CAIWC version in which the water values were last revised"
         },
         {
           "name": "data_center_region",
           "type": "string",
-          "description": "Join key, in the form given in \u00a72"
+          "description": "Join key, in the form given in \u00a72.1"
         },
         {
           "name": "grid_zone",
@@ -281,52 +281,47 @@
         {
           "name": "onsite_gas_documented",
           "type": "boolean",
-          "description": "TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone (CAIEC behind-the-meter evidence register). The provider table's gas factor (rung 4) then stays in place of the regional grid factors"
+          "description": "TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone. The provider table's gas factor (rung 4) then stays in place of the regional grid factor"
         },
         {
           "name": "grid_ci_lb_gco2e_per_kwh",
           "type": "number",
-          "description": "Location-based grid intensity for the region, lifecycle (generation plus upstream fuel supply), including grid losses, as in CAIEC \u00a76.3. Shown on every row, including rows where onsite_gas_documented is TRUE"
-        },
-        {
-          "name": "grid_ci_mb_gco2e_per_kwh",
-          "type": "number",
-          "description": "Market-based grid intensity for the region. Blank where no market-based factor is supported; market-based then equals location-based"
+          "description": "Location-based grid intensity for the region: lifecycle (generation plus upstream fuel supply) and including grid losses, as in CAIEC \u00a76.3. Given on every row, including rows where onsite_gas_documented is TRUE"
         },
         {
           "name": "grid_ci_rung",
           "type": "integer",
-          "description": "Evidence tier of the grid factors"
+          "description": "Evidence tier of the grid factor"
         },
         {
           "name": "pue",
           "type": "number",
-          "description": "PUE reported for this region or facility. Blank where none is reported; the provider table value then applies"
+          "description": "PUE reported for this region or the campus serving it. Blank where none is reported"
         },
         {
           "name": "pue_rung",
           "type": "integer",
-          "description": "Evidence tier for pue. Blank with it"
+          "description": "Evidence tier of pue. Blank with it"
         },
         {
           "name": "wue_site_l_per_kwh_it",
           "type": "number",
-          "description": "On-site water reported for this region or facility, litres per IT kWh. Blank where none is reported"
+          "description": "On-site water reported for this region or facility, liters per IT kWh. Blank where none is reported"
         },
         {
           "name": "wue_rung",
           "type": "integer",
-          "description": "Evidence tier for wue_site_l_per_kwh_it. Blank with it"
+          "description": "Evidence tier of wue_site_l_per_kwh_it. Blank with it"
         },
         {
           "name": "ewif_l_per_kwh",
           "type": "number",
-          "description": "Generation water of the zone, litres per facility kWh"
+          "description": "Generation water of the grid zone, liters per facility kWh"
         },
         {
           "name": "ewif_rung",
           "type": "integer",
-          "description": "Evidence tier for ewif_l_per_kwh"
+          "description": "Evidence tier of ewif_l_per_kwh"
         },
         {
           "name": "aware_cf_onsite",
@@ -341,7 +336,7 @@
         {
           "name": "source",
           "type": "string",
-          "description": "Where the region's values come from"
+          "description": "Where the row's values come from. On rows where onsite_gas_documented is TRUE it names the gas site, with links to the evidence for the generation and for the provider's link to it"
         }
       ]
     }

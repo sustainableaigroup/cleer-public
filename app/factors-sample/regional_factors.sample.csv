@@ -1,4 +1,4 @@
-regional_CAIEC_version,regional_CAIWC_version,data_center_region,grid_zone,onsite_gas_documented,grid_ci_lb_gco2e_per_kwh,grid_ci_mb_gco2e_per_kwh,grid_ci_rung,pue,pue_rung,wue_site_l_per_kwh_it,wue_rung,ewif_l_per_kwh,ewif_rung,aware_cf_onsite,aware_cf_generation,source
-CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-a:region-1,ZONE-A,FALSE,350,120,1,1.18,1,0.30,1,2.40,1,0.90,0.90,synthetic
-CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-a:region-2,ZONE-B,TRUE,520,,1,,,,,1.80,1,2.10,2.10,synthetic
-CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-b:region-1,ZONE-C,FALSE,210,,1,1.10,1,,,3.10,1,1.40,1.40,synthetic
+regional_CAIEC_version,regional_CAIWC_version,data_center_region,grid_zone,onsite_gas_documented,grid_ci_lb_gco2e_per_kwh,grid_ci_rung,pue,pue_rung,wue_site_l_per_kwh_it,wue_rung,ewif_l_per_kwh,ewif_rung,aware_cf_onsite,aware_cf_generation,source
+CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-a:region-1,ZONE-A,FALSE,350,1,1.18,1,0.30,1,2.40,1,0.90,0.90,synthetic
+CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-a:region-2,ZONE-B,TRUE,520,1,,,,,1.80,1,2.10,2.10,synthetic
+CAIEC-SAMPLE,CAIWC-SAMPLE,cloud-b:region-1,ZONE-C,FALSE,210,1,1.10,1,,,3.10,1,1.40,1.40,synthetic

@@ -1,58 +1,57 @@
 # CLEER Implementation Specification
 
-Sustainable AI Group (SAIG)
+Preview for release 1226. This copy of the CLEER Implementation Specification has every licensed value removed, and its example values come from the synthetic rows in this folder. Licensees receive the full specification with each quarterly release.
 
-**Preview for release 1226.** This copy of the CLEER Implementation Specification has every licensed value removed. Example values come from the synthetic rows in this folder. Licensees receive the full specification with each quarterly release.
+This specification tells you how to turn AI token usage into energy, greenhouse gas emissions and water with the CLEER factor tables. You build the joins and the calculation in your own system; the reference script `cleer_reference.py` implements everything here and lets you check your results row by row. Where the script and this specification differ, the specification applies.
 
-Sections marked as generated are filled in from the release's tables each time a release is built, and checked against them, so they always match the files delivered with this specification.
+The methods behind the factors are in three public reports. This specification cites them by section (for example CAIEC §6.3):
 
-## 1. Roles and responsibilities
+- [CLEER Technical Report](https://reports.sustainableaigroup.com/CLEER-Tech-Report/): how the per-token energy factors are estimated
+- [Closed AI Emissions Calculation](https://reports.sustainableaigroup.com/ai-emissions/): facility energy, emissions, and the provider and regional factors
+- [Closed AI Water Calculation](https://reports.sustainableaigroup.com/ai-water/): the water factors
 
-We provide 2 reference tables as CSVs and the calculation logic below. You implement the joins and calculations in your own system and are responsible for the output. Every usage source that reports tokens runs on the token path described here; sources that report only requests or users are covered in §6.
+The package is licensed to your organization under your CLEER License Agreement. `LICENSE.md` summarizes what you can and cannot do with it.
 
-| Component | Owner | Refresh |
+## 1. Overview
+
+We supply three tables, each a CSV with a version string:
+
+| Table | Key | Refreshed |
 | --- | --- | --- |
-| Usage data | You | Per your existing data arrangements |
-| CLEER model factor table | SAIG | Quarterly releases (0926, 1226, 0327, ...), under your licence |
-| Provider factor table | SAIG | Reviewed each quarterly release; new version when a factor or its evidence changes |
-| Join, calculation, rollup | You | Every run |
+| `cleer_model_factors.csv` | `cleer_model_id` | Every quarterly release |
+| `provider_factors.csv` | `provider` | Reviewed every release; a new version when a factor or its evidence changes |
+| `regional_factors.csv` | `data_center_region` | Shipped in every release; revised only when its sources change |
 
-Everything SAIG provides is a flat CSV with a version string. Each calculated result can be reproduced from the usage row, `cleer_version` and `CAIEC_version`. No other part of our systems affects the output. This allows a future move to an API without changing your calculation logic.
+You supply the usage data, run the join and the calculation, and own the results. A result depends only on its usage row and the versions of the tables it used, so any row can be reproduced and recalculated later.
 
-We also provide a reference implementation in Python (`cleer_reference.py`). It runs the crosswalk, calculation and validation in this specification against the 2 CSVs and writes every intermediate value as an output column. Use it to check your implementation and as a starting point for your own; it is not production code and is provided as is. Where the script and this specification differ, the specification applies.
+Every usage row produces two footprints. The inference footprint is the energy and emissions of answering your requests. The inventory footprint adds your share of the energy the provider spent developing the models you used. Both are on every output row, with water in liters beside the emissions. §6 says which to use in which report.
 
-The calculation implements the Closed AI Emissions Calculation ([CAIEC](https://reports.sustainableaigroup.com/ai-emissions)); section references to CAIEC point to it.
+## 2. Usage data
 
-Your rights to use the factors come from your licence agreement. They cover the uses set out there and do not include distributing the factor tables themselves. We recommend including a customer identifier on every usage and output row so each customer's results can be reproduced and restated separately.
+### 2.1 Fields
 
-The calculation produces 2 figures. The inference footprint covers the energy used to answer your requests. The inventory footprint adds your allocated share of the energy the provider spent developing the models you used. Both use the same usage rows and reference tables and appear in separate columns on every output row. §5 sets out the arithmetic; the Two footprints subsection explains which figure to use in each report.
+One row per model per day is recommended. Daily rows roll up to any reporting period.
 
-From the release in which the provider table includes water factors, the same rows also give water in litres (§5, Step 7): water used on site, mostly for cooling, water consumed at power plants to generate the electricity, and water used to manufacture the hardware. Each volume has a scarcity-weighted result beside it, for both footprints. Water follows the Closed AI Water Calculation (CAIWC).
+| Field | Required | Use |
+| --- | --- | --- |
+| `activity_date` | Yes | Passed through |
+| `model_name` | Yes | Matched to `cleer_model_id` (§3) |
+| `provider` | Yes | Join key to the provider table. For a closed model, the company that built it (anthropic, google, openai), not the platform that billed it: Claude on Amazon Bedrock is anthropic, and OpenAI models on Azure are openai. For an open-weight model (`open_weight` = TRUE), the provider row is chosen from `tool` (below) |
+| `tool` | For open-weight models | The platform or product the usage came from. Identifies the serving provider of open-weight models; otherwise passed through |
+| `uncached_input_tokens` | Yes | Input tokens processed in full. Excludes cache reads and cache writes |
+| `cached_input_tokens` | Yes | Input tokens read from a prompt cache |
+| `cache_creation_input_tokens` | Yes | Input tokens written to a prompt cache. Counted at the full input factor (§5, Step 1) |
+| `output_tokens` | Yes | Output tokens, including reasoning or thinking tokens |
+| `data_center_region` | No | The region where inference ran, only where the platform confirms it (§2.3). Written as platform and region code: `aws:us-east-1`, `azure:swedencentral`, `gcp:us-central1` |
+| `inference_scope` | No | How far the request could be routed: `region`, `geo:us`, `geo:eu`, `geo:apac`, `geo:jp`, `geo:au` or `global` (§2.3). Not used in the calculation today |
+| `customer_id` | No | Your own identifier for a customer, business unit or team, if you calculate for more than one. Passed through |
+| `product` | No | Passed through |
+| `input_tokens`, `total_tokens` | No | Used only for the identity checks in §7 |
+| `requests`, `cost_usd` | No | Not used. Token counts fully describe the activity |
 
-## 2. Usage data fields and their use
+Blank token fields count as zero. Keep any other identifiers you hold (API key, project, team, user) for your own allocation; the calculation does not use them.
 
-Token-type usage rows:
-
-| Field | Use |
-| --- | --- |
-| `activity_date` | Pass through. Daily grain is recommended: it lets you aggregate to any reporting period without a separate period field |
-| `tool` | Pass through, for your own reporting cuts. For open-weight models it also identifies the serving provider (below) |
-| `provider` | Join key to the provider factor table. For closed models, use the provider listed in the CLEER table (anthropic, google, openai), not the cloud platform the request was billed through: Claude on Bedrock is anthropic, and OpenAI models on Azure OpenAI are openai. For open-weight models (`open_weight` = TRUE), use the company that served the request, from the table below. The serving provider's development factor applies (CAIEC §9.5) |
-| `data_center_region` | Optional. The region where inference ran, only where the platform confirms it (§2.1). Selects regional factors (§8). Write it as the platform's own region code with the platform as a prefix: `aws:us-east-1`, `azure:swedencentral`, `gcp:us-central1`. The region on a bill is often where the request was sent, not where it ran: leave this null unless §2.1 says the two are the same. SAIG's regional factor table (§4.5) gives factors for the main AI-serving regions; record a region even where the table has no row for it, so the period can be recalculated when one is added |
-| `inference_scope` | Optional. How far the request could be routed: `region`, a geography (`geo:us`, `geo:eu`, `geo:apac`, `geo:jp`, `geo:au`) or `global` (§2.1). Not used in the calculation today; record it so a later release can apply geography-level factors |
-| `model_name` | Join key to the CLEER table (`cleer_model_id`), through the crosswalk in §3 |
-| `product` | Pass through. Informs the cached-input treatment (§5) but does not change the arithmetic today |
-| `uncached_input_tokens` | Calculation input, counted at full input intensity. Excludes cache reads and cache writes |
-| `cached_input_tokens` | Calculation input, counted at the cache-read intensity, see §5 |
-| `cache_creation_input_tokens` | Calculation input, counted at *full* input intensity, see §5 |
-| `output_tokens` | Calculation input, counted at output intensity. Includes reasoning or thinking tokens |
-| `input_tokens`, `total_tokens` | Validation only (§7) |
-| `requests` | Validation only. Not an input to the energy calculation |
-| `cost_usd` | Not used. Token counts fully specify the activity |
-| API key, project, team, user or customer identifiers | Not used. Attribution metadata; retain for your own allocation. Carry the customer identifier through to every output row (§1) |
-| Out-of-scope usage | Image (GPT Image, ChatGPT Image), audio and transcription, realtime and embedding models, and non-inference charges such as storage and data transfer are outside the current scope. Exclude them and report their volume separately |
-
-Serving provider for open-weight models, matched on the `tool` field:
+Serving provider for open-weight models, matched as a case-insensitive substring of `tool`:
 
 <!-- cleer:check serving-providers -->
 | `tool` contains | Serving provider |
@@ -61,45 +60,52 @@ Serving provider for open-weight models, matched on the `tool` field:
 | azure | microsoft |
 | cursor | cursor |
 
-A `tool` that matches none of these joins the default provider row and is flagged.
+An open-weight row whose `tool` matches none of these joins the default provider row and is flagged.
 
-**Mapping provider telemetry:** Providers report cached and reasoning tokens differently, so check each source against the field definitions above before the first run. Anthropic reports input tokens excluding cache reads and cache writes, which it gives as separate counts. OpenAI and Google report input tokens including cached tokens, so `uncached_input_tokens` is the reported input minus the cached count. OpenAI includes reasoning tokens in its output token count. Google reports thinking tokens separately: `output_tokens` is `candidatesTokenCount` plus `thoughtsTokenCount`, and `toolUsePromptTokenCount` (tool results fed back to the model) is added to `uncached_input_tokens`. Google's `totalTokenCount` is the sum of the prompt, candidate, tool-use prompt and thinking counts, so the mapped fields reconcile to it (§7). Do not derive output as total minus prompt: that would count tool-use prompt tokens as output. The convention follows the model provider, not the platform: Claude usage on Bedrock follows the Anthropic convention, and Azure OpenAI follows the OpenAI convention. Check exports from other tools, such as Cursor, against the field definitions above before the first run.
+### 2.2 Mapping provider telemetry
 
-Where a source does not distinguish cache writes from uncached input, no adjustment is needed (CAIEC §4.2). Where it reports no cache breakdown at all, count all input as uncached and leave `cached_input_tokens` at zero. Do not borrow a cache rate from another workload or tool (CAIEC §3.3).
+Providers count cached and reasoning tokens differently. Check each source against §2.1 before the first run.
 
-**Minimum fields:** Token-type rows need `activity_date`, `provider`, `model_name` and the token counts, and `tool` for open-weight models; the other fields are optional or pass through. No other fields need to be added.
+- **Anthropic** reports input excluding cache reads and cache writes, and gives those as separate counts. Map them directly. Claude on Amazon Bedrock and Google Vertex AI follows the same convention.
+- **OpenAI** reports input including cached tokens, so `uncached_input_tokens` is input minus the cached count. Output already includes reasoning tokens. Azure OpenAI follows the same convention.
+- **Google** reports input including cached tokens and thinking tokens separately. `output_tokens` = `candidatesTokenCount` + `thoughtsTokenCount`, and `toolUsePromptTokenCount` (tool results fed back to the model) is added to `uncached_input_tokens`. `totalTokenCount` is the sum of the prompt, candidate, tool-use prompt and thinking counts, so the mapped fields reconcile to it. Do not derive output as total minus prompt: that counts tool-use prompt tokens as output.
+- **Other tools**, such as Cursor: check the export against §2.1.
 
-### 2.1 Serving region
+Where a source does not separate cache writes from uncached input, no adjustment is needed (CAIEC §4.2). Where it gives no cache breakdown at all, count all input as uncached. Do not borrow a cache rate from another source (CAIEC §3.3).
 
-Billing exports and usage APIs show a region for most cloud usage, but that is usually the region the request was sent to or billed in, not where the model ran. Cross-region inference, global and data-zone deployments, and global endpoints route each request to whichever data center has capacity, within a geography or anywhere. Set `data_center_region` only where the platform confirms that inference ran in that region; otherwise leave it null and record `inference_scope`. The provider documentation behind each row, with the date it was last checked, is in SAIG's public [inference scope table](https://github.com/sustainableaigroup/ai-emissions/blob/main/data/regions/inference-scope.csv).
+### 2.3 Serving region
 
-| Platform and routing | How it shows in usage data | Where inference runs | `data_center_region` | `inference_scope` |
+A billing export usually shows the region a request was sent to or billed in. That is often not where the model ran: cross-region inference, global and data-zone deployments and global endpoints send each request to any data center with capacity, within a geography or worldwide. Set `data_center_region` only where the platform confirms the region of inference; otherwise leave it null and record `inference_scope`. The provider documentation behind each row, with the date it was last checked, is in our public [inference scope table](https://github.com/sustainableaigroup/ai-emissions/blob/main/data/regions/inference-scope.csv).
+
+| Platform and setup | How it shows in usage data | Where inference runs | `data_center_region` | `inference_scope` |
 | --- | --- | --- | --- | --- |
-| Amazon Bedrock, in-region (direct model ID, no prefix) | Region in the usage type or line item: `…Nova Lite-input-tokens in us-east-1 (N. Virginia)` | The region called | `aws:us-east-1` | `region` |
-| Amazon Bedrock, geographic inference profile (`us.`, `eu.`, `jp.`, `au.`, `apac.`) | Source region in the ARN or line item: `arn:aws:bedrock:eu-central-1:…:inference-profile/eu.anthropic.claude-sonnet-5`; `…\|eu-central-1\|Million Input Tokens Regional CRIS` | Any region in the profile's geography | Null, unless you have the processing region per request (below) | `geo:eu` |
-| Amazon Bedrock, global inference profile (`global.`) | Source region, as above | Any supported commercial region worldwide | Null, unless you have the processing region per request | `global` |
+| Amazon Bedrock, model ID with no prefix | Region in the usage type or line item: `…Nova Lite-input-tokens in us-east-1 (N. Virginia)` | The region called | `aws:us-east-1` | `region` |
+| Amazon Bedrock, geographic profile (`us.`, `eu.`, `jp.`, `au.`, `apac.`) | Source region in the ARN or line item: `arn:aws:bedrock:eu-central-1:…:inference-profile/eu.anthropic.claude-sonnet-5`; `…\|eu-central-1\|Million Input Tokens Regional CRIS` | Any region in the profile's geography | Null, unless confirmed per request (below) | `geo:eu` |
+| Amazon Bedrock, global profile (`global.`) | Source region, as above | Any supported commercial region | Null, unless confirmed per request | `global` |
 | Azure OpenAI or Foundry, Standard or Regional Provisioned | Resource location at the end of the meter: `…text-embedding-3-large-regional Tokens - SE Central` | The deployment region | `azure:swedencentral` | `region` |
-| Azure, Data Zone deployment | `DZ`, `Dz`, `DZone` or `Data Zone` in the meter: `…gpt 4.1 cached Inp Data Zone Tokens - SE Central` | Anywhere in the data zone (US, EU or APAC) | Null | `geo:eu` |
-| Azure, Global deployment | `Gl`, `Glbl` or `glbl` in the meter: `…gpt 4.1 Inp glbl Tokens - US East` | Any Azure region where the model is deployed | Null | `global` |
-| Google Vertex AI, regional endpoint | Location in the endpoint: `us-central1` | Within the country or multi-region of that location, not necessarily that region | Null | `geo:us` (European locations: `geo:eu`) |
+| Azure, Data Zone | `DZ`, `Dz`, `DZone` or `Data Zone` in the meter: `…gpt 4.1 cached Inp Data Zone Tokens - SE Central` | Anywhere in the data zone (US, EU or APAC) | Null | `geo:eu` |
+| Azure, Global | `Gl`, `Glbl` or `glbl` in the meter: `…gpt 4.1 Inp glbl Tokens - US East` | Any Azure region where the model is deployed | Null | `global` |
+| Google Vertex AI, regional endpoint | Location in the endpoint: `us-central1` | The country or multi-region of that location, not necessarily that region | Null | `geo:us` (European locations: `geo:eu`) |
 | Google Vertex AI, multi-region or global endpoint | Location `us`, `eu` or `global` | The multi-region, or anywhere | Null | `geo:us`, `geo:eu` or `global` |
-| Claude API and Claude Platform on AWS | `inference_geo` on the request (or the workspace default) and in the response's usage | `"us"`: US only; `"global"` (default): any geography | Null | `geo:us` or `global` |
-| OpenAI API | Regional domain (`eu.api.openai.com`) and the project's residency region | Within that region where it supports regional processing; otherwise anywhere | Null | `geo:eu` and so on, or `global` |
+| Claude API and Claude Platform on AWS | `inference_geo` on the request (or the workspace default) and in the response's usage | `"us"`: US only; `"global"` (default): anywhere | Null | `geo:us` or `global` |
+| OpenAI API | Regional domain (`eu.api.openai.com`) and the project's residency region | That region where it offers regional processing; otherwise anywhere | Null | `geo:eu` and so on, or `global` |
 | Tools and exports with no location (Cursor, OpenAI usage export) | None | Unknown | Null | Null |
 
-Read the routing from the model ID or deployment type, not from the price tier. In Bedrock line items, "Regional" marks the geographic price tier as opposed to the global one; it does not mean the request stayed in the region named on the line. Azure meter suffixes are display names: convert them to region codes (`SE Central` = `swedencentral`, `US East 2` = `eastus2`, `DE West Central` = `germanywestcentral`, `EU West` = `westeurope`).
+Read the setup from the model ID or deployment type, not from the price tier. In Bedrock line items, "Regional" names the geographic price tier, as opposed to the global one; the request did not necessarily stay in the region on the line. Azure meter suffixes are display names: convert them to region codes (`SE Central` = `swedencentral`, `US East 2` = `eastus2`, `DE West Central` = `germanywestcentral`, `EU West` = `westeurope`).
 
-Claude on Amazon Bedrock, Google Cloud (Google managed) and Microsoft Foundry ignores `inference_geo`: the platform's rows above apply. On Foundry, a US Data Zone deployment keeps inference in the US.
+Claude on Amazon Bedrock, Google Vertex AI and Microsoft Foundry ignores `inference_geo`; the platform's own row above applies. On Foundry, a US Data Zone deployment keeps inference in the US.
 
-The processing region can sometimes be recovered per request. For Bedrock cross-region inference, AWS CloudTrail records it in `additionalEventData.inferenceRegion` in the source region's log. Where you aggregate usage from those logs, set `data_center_region` from that field and `inference_scope` to `region`.
+Bedrock cross-region inference records the region that processed each request in AWS CloudTrail, as `additionalEventData.inferenceRegion` in the source region's log. Where you build usage from those logs, set `data_center_region` from that field and `inference_scope` to `region`.
 
-## 3. Model ID crosswalk
+### 2.4 Out of scope
 
-The first step is to map your raw `model_name` to a CLEER model ID, the join key for the factor table.
+Image models (GPT Image, ChatGPT Image), audio and transcription, realtime and embedding models, and non-inference charges such as storage and data transfer are outside the current scope. Exclude them and report their volume separately. Tools that report only requests or seats, with no token counts, such as chat assistants inside productivity suites, need an activity bridge, which we build under a separate engagement.
 
-### 3.1 CLEER naming convention
+## 3. Model matching
 
-CLEER model IDs are lowercase, hyphen-separated, in the order *family – version – weight class*:
+### 3.1 Naming convention
+
+CLEER model IDs are lowercase and hyphen-separated, in the order family, version, weight class:
 
 ```
 claude-4.6-sonnet   claude-5-fable   claude-4.1-opus
@@ -107,345 +113,307 @@ gpt-4o              gpt-5.3          gpt-5.4-mini
 gemini-2.5-pro      gemini-3-flash   gemini-3.1-flash-lite
 ```
 
-CLEER distinguishes models by version and weight class, so model IDs omit date stamps and reasoning-level suffixes. A reasoning level controls how many tokens a model generates. It affects reported emissions through the output token count; the energy intensity per token stays the same.
+IDs leave out date stamps and reasoning-level suffixes. All reasoning levels of a model take the same factors; the output token count reflects the level used (CAIEC §4.4).
 
-OpenAI and Google already use family-version-class names (gpt-4o-mini, gpt-5-nano, gemini-2.5-flash-lite), so their IDs need only suffix stripping. Anthropic uses family-class-version (claude-sonnet-4-6), so Claude IDs also need reordering. These 2 rules cover every closed model in the current CLEER table. Open-weight models keep their published names (gpt-oss-120b, qwen3-30b-a3b, kimi-k2.6).
+OpenAI and Google already name models family-version-class (gpt-4o-mini, gemini-2.5-flash-lite), so their names need only suffixes removed. Anthropic names models family-class-version (claude-sonnet-4-6), so Claude names are also reordered. Open-weight models keep their published names (gpt-oss-120b, qwen3-30b-a3b, kimi-k2.6).
 
-### 3.2 Matching
+### 3.2 Matching steps
 
-Apply the steps in this order: platform wrapper, Codex variants, Stage A, lookup against `cleer_model_id` and `alias`, then Stage B for any name not yet matched.
+Apply these steps in order, and stop at the first match against a `cleer_model_id` or an `alias`.
 
-**Platform wrappers:** Models reached through a cloud platform carry its naming, for example `anthropic.claude-sonnet-4-5-20250929-v1:0` on Amazon Bedrock or `claude-sonnet-4-5@20250929` on Google Vertex AI. Remove the provider prefix and the platform version suffix before Stage A:
+1. Platform wrapper: Remove the provider prefix and the platform version suffix, as in `anthropic.claude-sonnet-4-5-20250929-v1:0` on Bedrock or `claude-sonnet-4-5@20250929` on Vertex AI. The same pattern removes Bedrock profile prefixes (`us.`, `eu.`, `apac.`, `global.`). Azure usage can show a deployment name you chose instead of the model name: map each deployment to its model once, from your Azure configuration.
 
 <!-- cleer:check wrapper-re -->
 ```
 (?i)^(?:[a-z]+\.)?(?:anthropic|openai|google)[./]|(?:-v\d+(?::\d+)?|-\d+:\d+|@[\w-]+)$
 ```
 
-The same pattern removes Bedrock cross-region inference prefixes (us., eu., apac., global.). Azure OpenAI usage can carry a deployment name you chose in place of the model name. Map each deployment to its `model_name` once, using your Azure configuration.
-
-**Codex variants:** remove the `-codex` token before Stage A. A Codex model is a fine-tune of the base model with the same version and weight class, so it takes that model's factor:
+2. Codex variants: Remove the `-codex` token. A Codex model takes the factors of the model with the same version and weight class (gpt-5.1-codex resolves to gpt-5.1).
 
 <!-- cleer:check codex-re -->
 ```
 (?i)-codex(?=-|$)
 ```
 
-gpt-5.1-codex-mini resolves to gpt-5.1-mini, which falls back under §3.3 until it has a factor.
-
-**Stage A: strip suffixes.** Removes date stamps, version numbers and reasoning-level tokens. The regex below handles the common naming patterns; review any unmatched names after the first run:
+3. Suffixes: Remove date stamps, version numbers and reasoning-level tokens. Weight-class words such as mini, nano and lite stay. Review unmatched names after the first run.
 
 <!-- cleer:check stage-a-re -->
 ```
 (?i)-(preview|exp|xhigh|high|thinking|max|low|minimal|spark|chat|latest|medium|\d{4}-\d{2}-\d{2}|\d{3,}(?![a-z])).*
 ```
 
-Retain weight-class words such as mini, nano and lite in the CLEER ID. Stage A leaves them intact.
+4. Lookup: Look the result up among the `cleer_model_id` values and the aliases. An alias maps a name that does not identify its model, such as Cursor's Composer models, to the model behind it.
 
-**Stage B: reorder and format.** If the string contains a weight-class word not in the final position, move it to the end; join adjacent numeric version fragments with a period.
+5. Reorder: If the name contains a weight-class word that is not last, move it to the end, and join adjacent numeric version fragments with a period. Look it up again.
 
 <!-- cleer:check weight-classes -->
-| Provider | Weight-class vocabulary |
+| Provider | Weight-class words |
 | --- | --- |
 | anthropic | haiku, sonnet, opus, fable, mythos |
 | openai | mini, nano, luna, sol, terra |
 | google | flash-lite, flash, pro |
 
-**Aliases:** some models carry a name that does not identify the model behind them, such as Cursor's Composer models. The `alias` field of the CLEER table (§4.1) maps these to a `cleer_model_id`. Look up the Stage A output among the `cleer_model_id`s and aliases. On a match, use it and skip Stage B.
-
-| Raw model_name | Source | Stage A | Stage B → CLEER ID |
+| Raw `model_name` | Source | After step 3 | CLEER ID |
 | --- | --- | --- | --- |
 | us.anthropic.claude-sonnet-4-5-20250929-v1:0 | Bedrock | claude-sonnet-4-5 | claude-4.5-sonnet |
 | eu.anthropic.claude-sonnet-4-20250514-v1:0 | Bedrock | claude-sonnet-4 | claude-4-sonnet |
-| us.anthropic.claude-haiku-4-5-20251001-v1:0 | Bedrock | claude-haiku-4-5 | claude-4.5-haiku |
-| anthropic.claude-3-7-sonnet-20250219-v1:0 | Bedrock | claude-3-7-sonnet | claude-3.7-sonnet (unmatched, §3.3) |
+| anthropic.claude-3-7-sonnet-20250219-v1:0 | Bedrock | claude-3-7-sonnet | claude-3.7-sonnet, not covered (§3.3) |
 | gpt-4o-2024-08-06 | Azure OpenAI | gpt-4o | gpt-4o |
 | gpt-4.1-mini-2025-04-14 | Azure OpenAI, OpenAI API | gpt-4.1-mini | gpt-4.1-mini |
 | gpt-5-chat-latest | OpenAI API | gpt-5 | gpt-5 |
 | gpt-5.1-codex-max | OpenAI API | gpt-5.1 | gpt-5.1 |
+| o4-mini-2025-04-16 | OpenAI API | o4-mini | o4-mini |
 | gpt-5.2-high | Cursor | gpt-5.2 | gpt-5.2 |
 | claude-4.5-opus-high-thinking | Cursor | claude-4.5-opus | claude-4.5-opus |
 | gemini-3.1-pro-preview | Cursor | gemini-3.1-pro | gemini-3.1-pro |
-| o4-mini-2025-04-16 | OpenAI API | o4-mini | o4-mini (unmatched, §3.3) |
 | openai.gpt-oss-120b-1:0 | Bedrock | gpt-oss-120b | gpt-oss-120b |
 | composer-2.5 | Cursor | composer-2.5 | kimi-k2.6 (alias) |
 
-### 3.3 Unmatched models
+### 3.3 Models not covered
 
-Some models in your data may have no matching `cleer_model_id`. CAIEC targets named-model coverage of at least 99.9% of token volume in each reporting period, allowing a small residual. Coverage changes between releases and requires public benchmark data or a provider energy disclosure for the model. Submit a Coverage Request for a missing model; SAIG aims to include it in the first quarterly release issued at least 30 days after the request. Until it is covered, apply the Fallback Procedure (CAIEC §3.4):
+A model needs public benchmark data or a provider energy disclosure before we can cover it. Send a Coverage Request for any model you use that is missing; we aim to add it in the first quarterly release at least 30 days after the request. Until then, apply the fallback (CAIEC §3.4):
 
-1. If the provider and tier are identifiable, assign the highest-intensity CLEER-covered model from the same provider and tier. For example, if Claude Opus 6 is not covered, use the highest-intensity Claude Opus factor available.
-2. If the provider or tier cannot be identified, assign the highest-intensity model in the current CLEER table.
+1. Where the provider and weight class can be identified, use the highest-intensity covered model of the same provider and weight class. If Claude Opus 6 is not covered, use the highest-intensity Claude Opus model.
+2. Otherwise, use the highest-intensity model in the table.
 
-Highest intensity means the highest `energy_per_output_token_wh_mean`.
-
-We recommend tracking the % of token volume covered by named CLEER factors versus the fallback in each period, and disclosing it. Coverage below 99.9% is the signal to request coverage for the largest unmatched models.
-
-## 4. Reference tables
-
-### 4.1 CLEER model factor table
-
-One row per model, versioned with each CLEER release.
-
-| Field | Example (synthetic) | Meaning |
-| --- | --- | --- |
-| `cleer_version` | CLEER-Text-SAMPLE | Version of methodology, with modality (text) and month of release (MMYY) |
-| `cleer_model_id` | example-large | Join key to `model_name` |
-| `provider` | lab-a | Organization that built the model. The join key to the provider table for closed models only (§2) |
-| `hardware_class` | gpu-served | Cross-check against the provider table |
-| `energy_per_input_token_wh_mean` | 2.47E-06 | Estimate: Wh per uncached input token. Use this in every calculation |
-| `energy_per_input_token_wh_lo` | 1.60E-06 | Low end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_input_token_wh_hi` | 3.33E-06 | High end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_input_token_gsd` | 1.440 | Geometric standard deviation, the factor that sets the range. Blank on open-weight rows |
-| `energy_per_input_token_wh_sd` | 9.31E-07 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
-| `energy_per_cached_input_token_wh_mean` | 2.47E-07 | Estimate: Wh per cached (cache-read) input token. Use this in every calculation |
-| `energy_per_cached_input_token_wh_lo` | 1.60E-07 | Low end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_cached_input_token_wh_hi` | 3.33E-07 | High end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_cached_input_token_gsd` | 1.440 | Geometric standard deviation. Blank on open-weight rows |
-| `energy_per_cached_input_token_wh_sd` | 9.31E-08 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
-| `energy_per_output_token_wh_mean` | 7.39E-05 | Estimate: Wh per output token. Use this in every calculation |
-| `energy_per_output_token_wh_lo` | 3.14E-05 | Low end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_output_token_wh_hi` | 1.14E-04 | High end of the range (1 standard deviation). Blank on open-weight rows |
-| `energy_per_output_token_gsd` | 1.910 | Geometric standard deviation. Blank on open-weight rows |
-| `energy_per_output_token_wh_sd` | 5.33E-05 | Standard deviation in Wh, for adding up uncertainty (§5). Blank on open-weight rows |
-| `proxy_confidence` | 0.700 | Quality of the architectural match underlying the estimate. Blank where no proxy is used |
-| `alias` | composer-2.5 | Other model names that take this row's factors, lowercase, separated by \|. Empty for most models |
-| `open_weight` | FALSE | Model weights are public. Join on the serving provider, not the builder (§2) |
-
-**Estimate and range.** Each factor is an estimate with a range. The uncertainty in projecting open-model measurements onto closed models is proportional rather than additive: a factor is as likely to be 1.5 times too high as 1.5 times too low. CLEER therefore describes each factor as a log-normal spread, written in four columns:
-
-- `_mean`: the estimate, the expected value of the spread. Use it in every calculation, so that totals add up correctly.
-- `_lo` and `_hi`: the range of one standard deviation, the median of the spread divided and multiplied by the geometric standard deviation. It never reaches zero. Quote it when you show one model's factor, as "[estimate] Wh per output token (range [low] to [high])".
-- `_gsd`: the geometric standard deviation, the factor behind the range.
-- `_sd`: the ordinary standard deviation of the same spread, in Wh. Use it to add up uncertainty across rows (§5). Ranges cannot be added.
-
-Cached input has its own factor. Use it as given; do not derive it from the input factor.
-
-Carry `proxy_confidence` into your output to identify models supported by stronger architectural matches. It is a relative quality signal, not a probability or an additional uncertainty term; uncertainty is already captured by the range and standard deviation. Two groups of models omit this field because their estimates do not rely on an open-model proxy. Gemini estimates use Google's published accelerator-energy disclosure (CLEER Technical Report, Annex A). Open-weight estimates are measured on the model itself.
-
-Open-weight rows also carry no range or standard deviation. CLEER's ranges describe the uncertainty in projecting open-model measurements onto closed models, and a directly measured model involves no projection. The factor is still not exact: your serving provider's hardware and batching may differ from our benchmark conditions. That difference is not quantified, so rollups that include open-weight usage carry a slightly narrower range than the full uncertainty.
-
-An alias assigns activity to the model behind it (CAIEC §3.3). Aliases can change between releases, for example when a model gets its own factor, and a change to them changes `cleer_version`.
+Highest intensity means the highest `energy_per_output_token_wh_mean`. Track the share of token volume matched by name or alias in each period, and disclose it. CAIEC targets at least 99.9%; below that, request coverage for the largest unmatched models.
 
 Each release lists here every model it covers, by provider. The current list of models is on the [CLEER Dashboard](https://cleerdash.sustainableaigroup.com/).
 
-### 4.2 Provider factor table
+## 4. Factor tables
 
-The provider factor table has 1 row per provider. The factors describe the provider's infrastructure and join on `provider`.
+All emissions factors are in gCO₂e per kWh. CAIEC gives grid intensity in kg; keeping every factor in grams avoids thousand-fold unit errors. Convert to tonnes once, at the end.
+
+### 4.1 Model factors
+
+`cleer_model_factors.csv` has one row per model.
+
+| Field | Example (synthetic) | Meaning |
+| --- | --- | --- |
+| `cleer_version` | CLEER-Text-SAMPLE | Version of the table: modality (text) and release (MMYY) |
+| `cleer_model_id` | example-large | Join key for `model_name` (§3) |
+| `provider` | lab-a | The company that built the model. Join key to the provider table for closed models only (§2.1) |
+| `hardware_class` | gpu-served | Checked against the provider row (§7) |
+| `energy_per_input_token_wh_mean` | 2.36E-06 | Estimate, Wh per uncached input token. Use it in every calculation |
+| `energy_per_input_token_wh_lo` | 1.54E-06 | Low end of the 1 standard deviation range. Blank on open-weight rows |
+| `energy_per_input_token_wh_hi` | 3.19E-06 | High end of the 1 standard deviation range. Blank on open-weight rows |
+| `energy_per_input_token_gsd` | 1.440 | Geometric standard deviation, which sets the range. Blank on open-weight rows |
+| `energy_per_input_token_wh_sd` | 8.92E-07 | Standard deviation in Wh, for adding up uncertainty (§6.2). Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_mean` | 2.36E-07 | Estimate, Wh per cached input token. Use it in every calculation |
+| `energy_per_cached_input_token_wh_lo` | 1.54E-07 | Low end of the range. Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_hi` | 3.19E-07 | High end of the range. Blank on open-weight rows |
+| `energy_per_cached_input_token_gsd` | 1.440 | Geometric standard deviation. Blank on open-weight rows |
+| `energy_per_cached_input_token_wh_sd` | 8.92E-08 | Standard deviation in Wh (§6.2). Blank on open-weight rows |
+| `energy_per_output_token_wh_mean` | 7.19E-05 | Estimate, Wh per output token. Use it in every calculation |
+| `energy_per_output_token_wh_lo` | 3.05E-05 | Low end of the range. Blank on open-weight rows |
+| `energy_per_output_token_wh_hi` | 1.11E-04 | High end of the range. Blank on open-weight rows |
+| `energy_per_output_token_gsd` | 1.910 | Geometric standard deviation. Blank on open-weight rows |
+| `energy_per_output_token_wh_sd` | 5.19E-05 | Standard deviation in Wh (§6.2). Blank on open-weight rows |
+| `proxy_confidence` | 0.700 | How closely the open models used as proxies match this model's architecture, from 0 to 1. Blank where no proxy is used |
+| `alias` | composer-2.5 | Other names that take this row's factors, lowercase, separated by \|. Empty for most models |
+| `open_weight` | FALSE | The model's weights are public. Joins on the serving provider (§2.1) |
+
+Each factor is an estimate with a log-normal range (CLEER Technical Report), written as four columns:
+
+- `_mean` is the expected value. Use it in every calculation so that totals add up correctly.
+- `_lo` and `_hi` are the 1 standard deviation range: the median divided and multiplied by the geometric standard deviation. The range never reaches zero. Quote it when you show a single model's factor, as "[estimate] Wh per output token (range [low] to [high])".
+- `_gsd` is the geometric standard deviation behind the range.
+- `_sd` is the ordinary standard deviation in Wh. Use it to add up uncertainty across rows. Ranges cannot be added.
+
+Cached input has its own factor; use it as given.
+
+`proxy_confidence` is a relative signal of match quality, not a probability, and adds nothing to the uncertainty, which the range already describes. Two groups of models leave it blank: Gemini models, whose estimates use Google's published accelerator-energy disclosure (CLEER Technical Report, Annex A), and open-weight models, which are measured directly.
+
+Open-weight rows have no range either, because they are measured directly (CLEER Technical Report). A rollup that includes open-weight usage has a range that covers only its closed-model part; §6.2 shows how to state that coverage.
+
+An alias can change between releases, for example when the model behind it gets its own row. Any alias change gives the table a new `cleer_version`.
+
+### 4.2 Provider factors
+
+`provider_factors.csv` has one row per provider, joined on `provider`. The infrastructure and emissions factors are:
 
 | Field | Meaning |
 | --- | --- |
 | `CAIEC_version` | Version of the Closed AI Emissions Calculation |
 | `provider` | Join key |
-| `hardware_class` | Cross-check against the CLEER table's value |
-| `host_uplift` | Server beyond the accelerator: CPU, memory, networking, power supply losses |
-| `idle_uplift` | Machines provisioned but not actively serving |
-| `pue` | Cooling and power distribution |
-| `pue_rung` | Which evidence tier the PUE came from (1 best, 3 default) |
-| `grid_ci_gco2e_per_kwh` | Electricity carbon intensity |
-| `grid_ci_rung` | Evidence tier, 1 best, 4 = documented behind-the-meter gas generation |
+| `hardware_class` | Checked against the model row (§7) |
+| `host_uplift` | Server energy beyond the accelerator: CPU, memory, networking, power supply losses |
+| `idle_uplift` | Machines provisioned but not serving requests |
+| `pue` | Power usage effectiveness: cooling and power distribution |
+| `pue_rung` | Evidence tier of `pue`, 1 best, 3 default (§8.2) |
+| `grid_ci_gco2e_per_kwh` | Carbon intensity of the electricity, location-based, lifecycle |
+| `grid_ci_rung` | Evidence tier of the grid factor, 1 best; 4 = behind-the-meter gas generation (§8.1) |
 | `construction_gco2e_per_kwh` | Data-center building and plant, amortized |
 | `embodied_gco2e_per_kwh_accel` | Hardware manufacturing, amortized |
 
-The development fields (`dev_ratio`, `dev_ratio_rel_sd`, `dev_ratio_rung`, `dev_idle_uplift`) are described in §4.3. The water fields (`CAIWC_version` and the factors after it) are described in §4.4; a release without water factors has no such columns.
-
-Every emissions factor in the supplied table is in gCO₂e/kWh. CAIEC's prose gives grid intensity in kg and the construction and embodied factors in g. Using grams consistently avoids thousand-fold errors from mixed units. Convert to tonnes once, at the final step.
-
-Each release shows its provider table here. The values are those of the [CAIEC report](https://reports.sustainableaigroup.com/ai-emissions/) for that release.
-
-Google differs from the default values in two places, both because its models are served on TPUs: host uplift 1.43 is Google's own production measurement for Gemini serving (CAIEC §5.2), and embodied intensity 145 g/kWh comes from Google's TPU life-cycle assessment for TPU v6e machines (CAIEC §7). The amazon, microsoft and cursor rows serve open-weight models (§2). The default row applies to any other provider, using GPU-served defaults. Flag every row that joins to default; for example, Grok models join it today.
-
-A reference test case for checking an implementation end to end is in §7.
-
-### 4.3 Model development factors
-
-Model development consumes energy through training, experiments, failed runs, models that never ship, and research. For providers in the current tables, this exceeds the energy used to answer requests. Excluding it would materially understate the inventory. CAIEC allocates development energy with a ratio for each provider, applied to the inference accelerator energy you calculate (CAIEC §9).
-
-The ratio belongs on the provider row because the evidence is reported at company level. Allocating it to individual models would require a breakdown that providers do not disclose and that cannot be audited.
+The model development factors are:
 
 | Field | Meaning |
 | --- | --- |
-| `dev_ratio` | Model development accelerator energy per unit of inference accelerator energy, for that provider |
-| `dev_ratio_rel_sd` | Relative standard deviation on `dev_ratio`, carried as a fraction. Set to 0.00 in the current version: uncertainty in `dev_ratio` is covered by the systematic scenario analysis in CAIEC (§11.2) and is not added to the per-row uncertainty. The field is kept so a statistical value can be added later without a schema change |
-| `dev_ratio_rung` | Evidence tier. 1 = provider disclosure, 2 = third-party reconstruction from published financial results, 3 = cross-provider proxy |
-| `dev_idle_uplift` | Idle and provisioned-capacity uplift for the development chain |
+| `dev_ratio` | Development accelerator energy per unit of inference accelerator energy, for this provider |
+| `dev_ratio_rel_sd` | Relative standard deviation of `dev_ratio`. 0.00 in the current version: CAIEC covers its uncertainty with scenarios (CAIEC §11.2), and the field is ready for a statistical value |
+| `dev_ratio_rung` | Evidence tier (§8.3) |
+| `dev_idle_uplift` | Idle uplift for development compute |
 
-The inference chain uses a 1.10 idle uplift for machines that are powered and provisioned but not serving, allowing providers to answer requests without queueing them. Development work is scheduled and does not need that standby capacity, so `dev_idle_uplift` is 1.00. The inference chain uses host_uplift × idle_uplift × pue; the development chain uses host_uplift × dev_idle_uplift × pue. Storing the development uplift as a table column keeps it visible and versioned and allows revisions without a code change.
+Development energy covers training, experiments, failed runs, models that never ship, and research (CAIEC §9.1). `dev_ratio` is set per provider (CAIEC §9.3 and §9.4).
 
-Every other factor is shared. Host uplift, PUE, grid intensity, construction intensity and embodied intensity apply to both legs at the same values. Development compute runs on the same class of hardware in the same class of facility, and no evidence supports splitting them.
+The inference chain uses a 1.10 idle uplift (CAIEC §5.3); the development chain has none, so `dev_idle_uplift` is 1.00 (CAIEC §9.5). All other factors apply to both chains at the same values.
 
-For open-weight models, the organization that built the model usually has no commercial relationship with you, so there is no purchase against which to allocate development energy. Apply the serving provider's `dev_ratio`; for a provider that only hosts models, it is effectively zero. Amazon, Microsoft and Cursor also build models, so their rows carry the sector-level ratio (1.5, rung 3). Measure the builder's training energy separately and report it as a quantified exclusion with its reason, as required by the GHG Protocol before omitting a source.
+For open-weight models, the serving provider's `dev_ratio` applies, not the builder's (CAIEC §9.5). Amazon, Microsoft and Cursor also build models, so their rows take the sector ratio (1.6, rung 4). If you want the builder's training energy in your inventory, estimate it separately; otherwise report it as an excluded source, with the reason.
 
-`dev_ratio` is reviewed quarterly. It describes a provider in a given year and may change as the provider's installed base and balance of development and inference compute evolve. Disclosure should improve as providers take on public reporting obligations.
+Google's row differs from the default values in two places: host uplift 1.43 is Google's own measurement for Gemini serving (CAIEC §5.2), and embodied intensity 145 g/kWh comes from Google's life-cycle assessment of TPU v6e machines (CAIEC §7). The amazon, microsoft and cursor rows serve open-weight models (§2.1). The default row applies to any provider without its own row; flag every row that joins it.
 
-### 4.4 Water factors
+Each release shows its provider table here. The values are those of the [CAIEC report](https://reports.sustainableaigroup.com/ai-emissions/) for that release.
 
-Water factors convert the same energies into freshwater consumption: water withdrawn and not returned to its source, mostly through evaporation. They are location-based only. Replenishment projects and other contractual instruments are not netted against the result.
+### 4.3 Water factors
+
+The water factors in `provider_factors.csv` convert the same energies into freshwater consumption: water withdrawn and not returned to its source, mostly through evaporation. They are location-based; replenishment projects and other contractual instruments are not netted against the result.
 
 | Field | Meaning |
 | --- | --- |
 | `CAIWC_version` | Version of the Closed AI Water Calculation |
 | `wue_site_l_per_kwh_it` | Water consumed on site, mostly for cooling, per kWh of IT equipment energy |
-| `wue_rung` | Evidence tier for the on-site factor. 1 = site figure, 2 = provider figure covering this capacity, 3 = default |
-| `ewif_l_per_kwh` | Water consumed at power plants per kWh of electricity drawn by the facility |
-| `ewif_rung` | Evidence tier for the generation factor. 1 = regional factor for the serving region, 2 = provider disclosure, 3 = default |
+| `wue_rung` | Evidence tier of the on-site factor: 1 = site figure, 2 = provider figure covering this capacity, 3 = default |
+| `ewif_l_per_kwh` | Water consumed at power plants per kWh of electricity the facility draws |
+| `ewif_rung` | Evidence tier of the generation factor: 1 = regional factor for the serving region, 2 = provider disclosure, 3 = default |
 | `emb_water_l_per_kwh_accel` | Water used to manufacture the hardware, per accelerator kWh |
-| `emb_water_rung` | Evidence tier for the embodied factors. 1 = provider figure, 2 = published data for this hardware class, 3 = proxy from another class |
-| `aware_cf_onsite` | AWARE 2.0 scarcity factor where on-site water is used, in litres world-equivalent per litre |
-| `aware_cf_generation` | AWARE 2.0 scarcity factor where power-plant water is used, in litres world-equivalent per litre |
-| `emb_water_aware_l_eq_per_kwh_accel` | Scarcity-weighted manufacturing water per accelerator kWh, in litres world-equivalent |
+| `emb_water_rung` | Evidence tier of the manufacturing factors: 1 = provider figure, 2 = published data for this hardware class, 3 = proxy from another class |
+| `aware_cf_onsite` | AWARE 2.0 scarcity factor where the data center draws its water, in liters world-equivalent per liter |
+| `aware_cf_generation` | AWARE 2.0 scarcity factor where the power plants draw their water, in liters world-equivalent per liter |
+| `emb_water_aware_l_eq_per_kwh_accel` | Scarcity-weighted manufacturing water per accelerator kWh, in liters world-equivalent |
 
-Saline and reclaimed water count as zero. Every water factor applies to both legs at the same value, like the shared factors in §4.3. The development leg has no idle uplift, so its water follows its own IT and facility energies.
+Saline and reclaimed water count as zero. The scarcity factors weight each volume by water stress where it is used (AWARE 2.0, non-agricultural, annual; CAIWC §6): a liter used where water is as scarce as the world average counts as 1 liter world-equivalent, and a liter in a more stressed basin counts as more. Manufacturing water has its own scarcity-weighted factor (CAIWC §5.2).
 
-The scarcity factors weight each volume by water stress where the water is used (AWARE 2.0, non-agricultural, annual). A litre used where water is as scarce as the world average counts as 1 litre world-equivalent; a litre used in a more stressed basin counts as more. Embodied water has its own scarcity-weighted factor because hardware life-cycle assessments mostly publish manufacturing water in that form.
+### 4.4 Regional factors
 
-### 4.5 Regional factor table
-
-A third table, `regional_factors.csv`, gives factors for the cloud regions that serve AI models. It is included in every release. Its values change only when its sources or rules are revised, not every quarter; `regional_CAIEC_version` and `regional_CAIWC_version` show when they last changed. It joins on `data_center_region` (§2) and applies only to rows whose region is confirmed (§2.1). Every other row keeps the provider table values. The example values below are illustrative, not factors.
+`regional_factors.csv` gives factors for the cloud regions that serve AI models. It joins on `data_center_region` and applies only to rows whose region is confirmed (§2.3). Its values change only when its sources or rules change, so `regional_CAIEC_version` and `regional_CAIWC_version` show when they were last revised. The examples below are illustrative.
 
 | Field | Example (synthetic) | Meaning |
 | --- | --- | --- |
 | `regional_CAIEC_version` | CAIEC-SAMPLE | CAIEC version in which the grid and PUE values were last revised |
-| `regional_CAIWC_version` | CAIWC-SAMPLE | CAIWC version in which the water values were last revised. Blank in a table without water factors |
-| `data_center_region` | cloud-a:region-1 | Join key, in the form given in §2 |
+| `regional_CAIWC_version` | CAIWC-SAMPLE | CAIWC version in which the water values were last revised |
+| `data_center_region` | cloud-a:region-1 | Join key, in the form given in §2.1 |
 | `grid_zone` | ZONE-A | Electricity grid zone the region draws on (Electricity Maps zone). For reference |
-| `onsite_gas_documented` | FALSE | TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone (CAIEC behind-the-meter evidence register). The provider table's gas factor (rung 4) then stays in place of the regional grid factors |
-| `grid_ci_lb_gco2e_per_kwh` | 350 | Location-based grid intensity for the region, lifecycle (generation plus upstream fuel supply), including grid losses, as in CAIEC §6.3. Shown on every row, including rows where `onsite_gas_documented` is TRUE |
-| `grid_ci_mb_gco2e_per_kwh` | 120 | Market-based grid intensity for the region. Blank where no market-based factor is supported; market-based then equals location-based |
-| `grid_ci_rung` | 1 | Evidence tier of the grid factors |
-| `pue` | 1.18 | PUE reported for this region or facility. Blank where none is reported; the provider table value then applies |
-| `pue_rung` | 1 | Evidence tier for `pue`. Blank with it |
-| `wue_site_l_per_kwh_it` | 0.30 | On-site water reported for this region or facility, litres per IT kWh. Blank where none is reported |
-| `wue_rung` | 1 | Evidence tier for `wue_site_l_per_kwh_it`. Blank with it |
-| `ewif_l_per_kwh` | 2.40 | Generation water of the zone, litres per facility kWh |
-| `ewif_rung` | 1 | Evidence tier for `ewif_l_per_kwh` |
+| `onsite_gas_documented` | FALSE | TRUE where the cloud provider that runs this region has behind-the-meter gas generation operating in the region's grid zone. The provider table's gas factor (rung 4) then stays in place of the regional grid factor |
+| `grid_ci_lb_gco2e_per_kwh` | 350 | Location-based grid intensity for the region: lifecycle (generation plus upstream fuel supply) and including grid losses, as in CAIEC §6.3. Given on every row, including rows where `onsite_gas_documented` is TRUE |
+| `grid_ci_rung` | 1 | Evidence tier of the grid factor |
+| `pue` | 1.18 | PUE reported for this region or the campus serving it. Blank where none is reported |
+| `pue_rung` | 1 | Evidence tier of `pue`. Blank with it |
+| `wue_site_l_per_kwh_it` | 0.30 | On-site water reported for this region or facility, liters per IT kWh. Blank where none is reported |
+| `wue_rung` | 1 | Evidence tier of `wue_site_l_per_kwh_it`. Blank with it |
+| `ewif_l_per_kwh` | 2.40 | Generation water of the grid zone, liters per facility kWh |
+| `ewif_rung` | 1 | Evidence tier of `ewif_l_per_kwh` |
 | `aware_cf_onsite` | 0.90 | AWARE scarcity factor where the data center draws its water |
 | `aware_cf_generation` | 0.90 | AWARE scarcity factor where the zone's power plants draw their water |
-| `source` | synthetic | Where the region's values come from |
+| `source` | synthetic | Where the row's values come from. On rows where `onsite_gas_documented` is TRUE it names the gas site, with links to the evidence for the generation and for the provider's link to it |
 
-A regional row replaces only the inference leg's grid, PUE and water factors (§5, Steps 2, 3 and 7). Development keeps the provider table values, because development does not run in the region that served your requests. Host and idle uplifts, construction, embodied hardware and embodied water also stay at provider table values. A blank regional value falls back to the provider table value for that factor alone.
+How a regional row applies:
 
-US regions use the region's eGRID subregion with the same generation-plus-upstream method as the national default (CAIEC §6.3). Other regions use Ember's lifecycle intensity for the country; Québec, which Ember does not cover, uses its own generation mix with Ember's Canadian intensity for each source. All include grid losses at the CAIEC national rate.
+- It applies to the inference leg only, and only to rows with a confirmed `data_center_region`. Development keeps the provider table values. Rows with only a geography or `global` scope keep the provider table values; no average is taken across the regions that might have served them.
+- It replaces the grid factor, PUE and water factors (§5, Steps 3, 4 and 8). Host and idle uplifts, construction, embodied hardware and manufacturing water keep the provider table values. A blank regional value falls back to the provider table value for that factor alone.
+- Where `onsite_gas_documented` is TRUE, the inference leg keeps the provider's gas factor (rung 4) for carbon, while its PUE and water factors stay regional.
+- A Google Cloud row applies only where in-region processing is confirmed for the request. A Vertex AI regional endpoint alone does not confirm it (§2.3).
+- A row whose region has no entry in the table keeps the provider table values and is flagged `region_without_factor`.
 
-In the current table:
+The table fills fields that are already in the output (`grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung`, `wue_rung`, `ewif_rung`), so it needs no change to your usage or output schema.
 
-- `pue` is given where the provider reports a measured PUE for the region or for the campus serving it (AWS and Google regions), at rung 1. Azure regions keep the provider table value, because Microsoft reports only continent-wide figures.
-- `wue_site_l_per_kwh_it` is given for AWS regions, converted from reported withdrawal to consumption as in CAIWC §7.
-- `ewif_l_per_kwh` is given where the region's grid zone has a CAIWC regional factor (CAIWC §4.2), including rows where `onsite_gas_documented` is TRUE, because for water the grid factor is the conservative case (CAIWC §4.5).
-- `grid_ci_mb_gco2e_per_kwh` and the scarcity factors are blank, so market-based equals location-based and scarcity factors come from the provider table.
+The regional values follow CAIEC §6.5 (grid), §6.4 (the `onsite_gas_documented` test) and §5.4 (PUE), and CAIWC for water. Each row's `source` names the sources for its values.
 
 ## 5. Calculation
 
-The calculation has 6 steps for emissions and a seventh for water. Retain every intermediate value as an output column so each result can be traced through the calculation.
+Keep every intermediate value as an output column, so each result can be traced through the steps. From Step 2 on, the calculation runs twice: once on inference accelerator energy and once on development accelerator energy. The two legs use the same factors except the idle uplift, stay in separate columns, and are added only in Step 7.
 
-From Step 2 onward the chain runs twice, once over inference accelerator energy and once over model development accelerator energy. The two runs share every factor except the idle uplift. Both legs are carried as separate columns the whole way down and are combined only at Step 6.
+### Step 1: accelerator energy
 
-**Step 1: accelerator energy.** The energy drawn by the AI chips themselves.
-
-```
-e_in     = energy_per_input_token_wh_mean
-e_cached = energy_per_cached_input_token_wh_mean
-e_out    = energy_per_output_token_wh_mean
-
-accel_kwh_input_uncached = (uncached_input_tokens + cache_creation_input_tokens) × e_in / 1000
-accel_kwh_input_cached   = cached_input_tokens × e_cached / 1000
-accel_kwh_output         = output_tokens × e_out / 1000
-
-accel_energy_kwh = sum of the three
-```
-
-Count `cache_creation_input_tokens` at full input intensity. A cache read skips prefill computation and carries a reduced intensity. A cache write requires the model to process the tokens in full before storing the result. Providers price cache writes at or above the base input rate, supporting this treatment. Counting cache writes as uncached input reflects the computation performed.
-
-**Step 1b: uncertainty.** Absolute standard deviation, in the same units.
+The energy drawn by the AI chips.
 
 ```
-sd_in     = energy_per_input_token_wh_sd
-sd_cached = energy_per_cached_input_token_wh_sd
-sd_out    = energy_per_output_token_wh_sd
+accel_kwh_input_uncached = (uncached_input_tokens + cache_creation_input_tokens) × energy_per_input_token_wh_mean / 1000
+accel_kwh_input_cached   = cached_input_tokens × energy_per_cached_input_token_wh_mean / 1000
+accel_kwh_output         = output_tokens × energy_per_output_token_wh_mean / 1000
+accel_energy_kwh         = accel_kwh_input_uncached + accel_kwh_input_cached + accel_kwh_output
 
-accel_kwh_sd = ( (uncached_input_tokens + cache_creation_input_tokens) × sd_in
-               + cached_input_tokens × sd_cached
-               + output_tokens × sd_out ) / 1000
+accel_kwh_sd = ( (uncached_input_tokens + cache_creation_input_tokens) × energy_per_input_token_wh_sd
+               + cached_input_tokens × energy_per_cached_input_token_wh_sd
+               + output_tokens × energy_per_output_token_wh_sd ) / 1000
+relative_sd  = accel_kwh_sd / accel_energy_kwh
 ```
 
-Use the ordinary standard deviations (`_sd`) here, never the range columns: standard deviations add up across token types and rows, ranges do not. Where the CLEER row has no standard deviation (open-weight models, §4.1), leave `accel_kwh_sd` null. Do not set it to zero: zero states that the estimate is exact, while null states that it was not estimated.
+Cache writes count at the full input factor. A cache read skips most of the computation; a cache write processes the tokens in full before storing them, and providers price it at or above the base input rate.
 
-**Step 1c: model development accelerator energy.** Your allocated share of the energy the provider spent building the model.
+Use the ordinary standard deviations (`_sd`), never the range columns. Where the model row has none (open-weight models), leave `accel_kwh_sd` and every standard deviation derived from it null, not zero: zero would say the estimate is exact.
+
+### Step 2: model development energy
+
+Your share of the energy the provider spent building its models.
 
 ```
 dev_accel_energy_kwh = accel_energy_kwh × dev_ratio
-
-dev_relative_sd  = (accel_kwh_sd / accel_energy_kwh) + dev_ratio_rel_sd
-dev_accel_kwh_sd = dev_accel_energy_kwh × dev_relative_sd
+dev_relative_sd      = relative_sd + dev_ratio_rel_sd
+dev_accel_kwh_sd     = dev_accel_energy_kwh × dev_relative_sd
 ```
 
-The allocation basis is tokens. Your tokens are your share of the provider's output for the period, and `dev_ratio` expresses that provider's development energy against its own inference energy. Multiplying one by the other allocates development energy in proportion to your use of the service. That is the supplier-total-and-share method described in Box 8.2 of the Scope 3 Standard, with tokens as the production unit (CAIEC §9.2).
+Your tokens set your share of the provider's development energy (CAIEC §9.2). Add the two relative uncertainties; do not combine them in quadrature (CAIEC §11.1).
 
-Add the 2 relative uncertainties. `dev_ratio` and the CLEER estimate both depend on assumptions about how a provider builds and serves its models, so independence cannot be assumed. Where the correlation structure is unknown, CAIEC uses the bounding case (§11.1), here the sum of the relative terms. The development leg therefore carries a wider range than inference, and the inventory footprint a wider range than either leg.
+### Step 3: facility energy
 
-**Step 2: facility energy.** Scales chip energy up to whole-data-center energy.
+Scales chip energy up to the whole data center.
 
 ```
-facility_uplift_factor = host_uplift × idle_uplift × pue
-facility_energy_kwh    = accel_energy_kwh × facility_uplift_factor
+facility_uplift_factor     = host_uplift × idle_uplift × pue
+facility_energy_kwh        = accel_energy_kwh × facility_uplift_factor
 
 dev_facility_uplift_factor = host_uplift × dev_idle_uplift × pue
 dev_facility_energy_kwh    = dev_accel_energy_kwh × dev_facility_uplift_factor
 ```
 
-Where a regional row applies (§4.5) and gives a `pue`, the inference leg uses it and records its `pue_rung`. The development leg keeps the provider table PUE.
+Where a regional row gives a `pue` (§4.4), the inference leg uses it and records its `pue_rung`; the development leg keeps the provider table PUE.
 
 Each release shows here the uplift factors that result from its provider table.
 
-**Step 3: operational emissions.** Electricity consumed, converted to carbon.
+### Step 4: operational emissions
 
 ```
-operational_gco2e_lb = facility_energy_kwh × grid_ci_gco2e_per_kwh
-operational_gco2e_mb = facility_energy_kwh × grid_ci_mb      -- see below
-
+operational_gco2e_lb     = facility_energy_kwh × grid_ci_gco2e_per_kwh
 dev_operational_gco2e_lb = dev_facility_energy_kwh × grid_ci_gco2e_per_kwh (provider table value)
-dev_operational_gco2e_mb = dev_operational_gco2e_lb
 ```
 
-`grid_ci_gco2e_per_kwh` in the output records the location-based factor applied to the inference leg: the provider table value, or `grid_ci_lb_gco2e_per_kwh` where a regional row applies (§4.5) and `onsite_gas_documented` is FALSE.
+`grid_ci_gco2e_per_kwh` in the output is the factor applied to the inference leg: the provider table value, or `grid_ci_lb_gco2e_per_kwh` where a regional row applies and `onsite_gas_documented` is FALSE.
 
-`grid_ci_mb` is the regional row's `grid_ci_mb_gco2e_per_kwh` where one applies and is not blank. Otherwise it is the location-based factor, and market-based equals location-based. The provider table carries no market-based factor, because no provider currently supplies contractual renewable-energy documentation that covers the facility serving you, reaches you, and meets the GHG Protocol Scope 2 quality criteria. Both carry through to separate totals in Step 6. Location-based is the main figure; market-based is a secondary figure reported alongside it.
+CLEER gives location-based emissions only (CAIEC §6.2). Do not label a CLEER figure market-based, and do not copy it into a market-based column. If you report market-based Scope 3 emissions, calculate them from `facility_energy_kwh` and `dev_facility_energy_kwh`:
 
-Cloud providers' own emissions reports often give a market-based figure close to zero, because their renewable purchases are netted against their electricity use across the fleet. Do not substitute that figure for CLEER's market-based result:
+- Apply contractual instruments that you hold, or that the provider attributes to you, where they cover the facility serving you and meet the GHG Protocol Scope 2 quality criteria.
+- Otherwise use a residual-mix factor for the region.
+- Keep the gas factor on rows at rung 4; renewable certificates do not apply to it.
+- Do not use a cloud provider's own fleet-wide market-based figure.
 
-- Behind-the-meter generation (rung 4) is the provider's own fuel combustion on site, not grid electricity. Renewable certificates cannot reduce it, so rows at rung 4 keep the gas factor in both columns.
-- Rows at a regional factor (rung 1) can take a lower market-based factor only where you hold, or the provider attributes to you, contractual instruments for that region that meet the Scope 2 quality criteria. A fleet-wide annual renewable claim does not meet them.
+### Step 5: data-center construction
 
-Model development uses the provider table grid factor even where a regional factor applies to the inference leg (§8), because development does not run in the region that served your requests.
-
-**Step 4: data-center construction.** Building and plant, amortized. Applies to facility energy.
+Building and plant, amortized, on facility energy.
 
 ```
 construction_gco2e     = facility_energy_kwh × construction_gco2e_per_kwh
 dev_construction_gco2e = dev_facility_energy_kwh × construction_gco2e_per_kwh
 ```
 
-**Step 5: embodied hardware.** Chip and server manufacturing, amortized. Applies to accelerator energy, not facility energy.
+### Step 6: embodied hardware
+
+Chip and server manufacturing, amortized, on accelerator energy.
 
 ```
 embodied_gco2e     = accel_energy_kwh × embodied_gco2e_per_kwh_accel
 dev_embodied_gco2e = dev_accel_energy_kwh × embodied_gco2e_per_kwh_accel
 ```
 
-Apply embodied intensity to accelerator energy. Embodied carbon attaches to the manufactured hardware; cooling and power-distribution overhead adds no hardware within this boundary. Applying the factor to facility energy would overstate embodied emissions by the full facility uplift.
+Apply the factor to accelerator energy, not facility energy (CAIEC §7.3).
 
-**Step 6: total.**
+### Step 7: totals
 
 ```
-inference_gco2e  = operational_gco2e_lb + construction_gco2e + embodied_gco2e
-inference_kgco2e = inference_gco2e / 1000
+inference_kgco2e   = (operational_gco2e_lb + construction_gco2e + embodied_gco2e) / 1000
+development_kgco2e = (dev_operational_gco2e_lb + dev_construction_gco2e + dev_embodied_gco2e) / 1000
+inventory_kgco2e   = inference_kgco2e + development_kgco2e
 
-development_gco2e  = dev_operational_gco2e_lb + dev_construction_gco2e + dev_embodied_gco2e
-development_kgco2e = development_gco2e / 1000
-
-inventory_kgco2e = inference_kgco2e + development_kgco2e
-
-relative_sd           = accel_kwh_sd / accel_energy_kwh
 inference_kgco2e_sd   = inference_kgco2e × relative_sd
 development_kgco2e_sd = development_kgco2e × dev_relative_sd
 inventory_kgco2e_sd   = inference_kgco2e_sd + development_kgco2e_sd
@@ -453,29 +421,11 @@ inventory_kgco2e_sd   = inference_kgco2e_sd + development_kgco2e_sd
 inventory_ratio = inventory_kgco2e / inference_kgco2e
 ```
 
-**Step 6, market-based.** The same sums with the market-based operational emissions from Step 3. Everything else in them is the same as in the location-based totals.
+Steps 3 to 6 multiply by constants, so the relative standard deviation does not change between them. Every emissions total names its footprint; no field is called `total`, because it would be unclear which footprint it meant. Keep `inventory_ratio` on each row so readers can convert between the two footprints.
 
-```
-inference_kgco2e_mb   = (operational_gco2e_mb + construction_gco2e + embodied_gco2e) / 1000
-development_kgco2e_mb = (dev_operational_gco2e_mb + dev_construction_gco2e + dev_embodied_gco2e) / 1000
-inventory_kgco2e_mb   = inference_kgco2e_mb + development_kgco2e_mb
+### Step 8: water
 
-inference_kgco2e_mb_sd   = inference_kgco2e_mb × relative_sd
-development_kgco2e_mb_sd = development_kgco2e_mb × dev_relative_sd
-inventory_kgco2e_mb_sd   = inference_kgco2e_mb_sd + development_kgco2e_mb_sd
-```
-
-The location-based totals are the main figures. The market-based totals are secondary: report them alongside, labelled as market-based, and never in place of the location-based figures. They equal the location-based totals unless a regional row gives a market-based grid factor (§4.5).
-
-Relative uncertainty passes through steps 2 to 5 unchanged, because every one of those steps multiplies by a fixed constant. When `accel_kwh_sd` is null, every standard deviation and relative SD on the row is null, including `dev_relative_sd` and `dev_accel_kwh_sd` from Step 1c. The estimates are unaffected.
-
-Every emissions total on an output row identifies its footprint. The field name `total` has been retired because it could refer to either the inference or inventory footprint and lead to mislabelled figures in downstream reports.
-
-Carry `inventory_ratio` on each row so readers can convert between the 2 footprints. Its values in this release are under Two footprints.
-
-**Step 7: water.** Applies where the joined provider row has a `CAIWC_version`; otherwise every water field is null. Each leg has 3 phases, each tied to the energy that drives it.
-
-Where a regional row applies (§4.5), the inference leg uses its `pue`, `wue_site_l_per_kwh_it`, `ewif_l_per_kwh`, `aware_cf_onsite` and `aware_cf_generation` where they are not blank, and records their rungs. The development leg and embodied water keep the provider table values.
+The same energies, converted to water. Where a regional row applies (§4.4), the inference leg uses its `pue`, `wue_site_l_per_kwh_it`, `ewif_l_per_kwh`, `aware_cf_onsite` and `aware_cf_generation` where they are not blank, and records their rungs. The development leg and manufacturing water keep the provider table values.
 
 ```
 it_energy_kwh     = facility_energy_kwh / pue
@@ -484,10 +434,7 @@ dev_it_energy_kwh = dev_facility_energy_kwh / pue (provider table value)
 water_onsite_l     = it_energy_kwh × wue_site_l_per_kwh_it
 water_generation_l = facility_energy_kwh × ewif_l_per_kwh
 water_embodied_l   = accel_energy_kwh × emb_water_l_per_kwh_accel
-
-dev_water_onsite_l     = dev_it_energy_kwh × wue_site_l_per_kwh_it
-dev_water_generation_l = dev_facility_energy_kwh × ewif_l_per_kwh
-dev_water_embodied_l   = dev_accel_energy_kwh × emb_water_l_per_kwh_accel
+(dev_water_onsite_l, dev_water_generation_l and dev_water_embodied_l: the same on the development leg)
 
 inference_water_l   = water_onsite_l + water_generation_l + water_embodied_l
 development_water_l = dev_water_onsite_l + dev_water_generation_l + dev_water_embodied_l
@@ -496,283 +443,237 @@ inventory_water_l   = inference_water_l + development_water_l
 inference_water_l_sd   = inference_water_l × relative_sd
 development_water_l_sd = development_water_l × dev_relative_sd
 inventory_water_l_sd   = inference_water_l_sd + development_water_l_sd
-```
 
-On-site water uses IT energy because WUE is defined per kWh of IT equipment energy (ISO/IEC 30134-9); applied to facility energy it would be overstated by the PUE. Generation water uses facility energy because power plants supply all of the facility's electricity, cooling and losses included. Embodied water uses accelerator energy, as embodied carbon does in Step 5.
-
-A scarcity-weighted result stands beside each volume:
-
-```
 water_onsite_scarcity_l_eq     = water_onsite_l × aware_cf_onsite
 water_generation_scarcity_l_eq = water_generation_l × aware_cf_generation
 water_embodied_scarcity_l_eq   = accel_energy_kwh × emb_water_aware_l_eq_per_kwh_accel
-
-dev_water_onsite_scarcity_l_eq, dev_water_generation_scarcity_l_eq and
-dev_water_embodied_scarcity_l_eq: the same on the development leg
+(dev_ versions of the three, on the development leg)
 
 inference_water_scarcity_l_eq   = sum of the 3 inference results
 development_water_scarcity_l_eq = sum of the 3 development results
 inventory_water_scarcity_l_eq   = inference_water_scarcity_l_eq + development_water_scarcity_l_eq
 ```
 
-Never add a scarcity-weighted result to a volume, or compare the two: one measures water, the other its local scarcity. Water uncertainty comes from the energy estimate alone, as for emissions; the water factors add no term of their own. Label water figures inference or inventory footprint, as for emissions (Two footprints), and roll up their standard deviations as described under Uncertainty.
+On-site water uses IT energy, generation water uses facility energy, and manufacturing water uses accelerator energy (CAIWC §1.4).
 
-### Two footprints
-
-Model development is a fixed cost: sending an additional request does not change it. Use the footprint that matches the reporting purpose below.
-
-| Use | Which footprint | Reason |
-| --- | --- | --- |
-| Corporate GHG inventory | Inventory | An inventory shares fixed costs out across output. Development is part of what the provider spent in order to serve you |
-| Cost and carbon telemetry, model choice | Inference | An engineer choosing between models needs the cost of one more request. Development energy does not move with that choice |
-| CLEER public dashboard, model comparisons | Inference | The comparison is between models. A provider-level ratio would make two models look different for a reason that is not about either model |
-| Supplier engagement and disclosure requests | Both | The gap between the two is the part of your footprint only the provider can reduce, and the part only the provider can evidence |
-
-Use the inventory footprint for a corporate GHG inventory. The inference footprint measures a different boundary and supports decisions about request-level energy use and model choice.
-
-Label every figure inference footprint or inventory footprint, including figures used in assurance files. Show `inventory_ratio` beside the inference figure so readers can convert between the 2.
-
-Each release states here the share of development in the inventory footprint and the resulting `inventory_ratio`, from its provider table (CAIEC §10.2).
+Never add a scarcity-weighted result to a volume: one measures water, the other its local scarcity. Water uncertainty comes from the energy estimate alone; the water factors add none of their own.
 
 ### Output fields
 
-| Field | Step |
+| Field | Source |
 | --- | --- |
-| `activity_date`, `tool`, `provider`, `model_name`, `product` | Pass-through |
-| `activity_rung` | 1 on every row (direct token telemetry, CAIEC §3.1) |
-| `cleer_model_id`, `proxy_confidence` | CLEER table |
-| `crosswalk_method` (name, alias or fallback) | §3 |
-| `cleer_version`, `CAIEC_version` | Reference tables |
-| `accel_kwh_input_uncached`, `accel_kwh_input_cached`, `accel_kwh_output`, `accel_energy_kwh` | 1 |
-| `accel_kwh_sd` | 1 |
-| `dev_ratio`, `dev_ratio_rung`, `dev_accel_energy_kwh`, `dev_accel_kwh_sd`, `dev_relative_sd` | 1c |
-| `facility_uplift_factor`, `facility_energy_kwh` | 2 |
-| `dev_facility_uplift_factor`, `dev_facility_energy_kwh` | 2 |
-| `grid_ci_rung`, `pue_rung` | Reference |
-| `operational_gco2e_lb`, `operational_gco2e_mb` | 3 |
-| `dev_operational_gco2e_lb`, `dev_operational_gco2e_mb` | 3 |
-| `construction_gco2e` | 4 |
-| `dev_construction_gco2e` | 4 |
-| `embodied_gco2e` | 5 |
-| `dev_embodied_gco2e` | 5 |
-| `inference_kgco2e`, `inference_kgco2e_sd`, `relative_sd` | 6 |
-| `development_kgco2e`, `development_kgco2e_sd`, `dev_relative_sd` | 6 |
-| `inventory_kgco2e`, `inventory_kgco2e_sd`, `inventory_ratio` | 6 |
-| `inference_kgco2e_mb`, `inference_kgco2e_mb_sd`, `development_kgco2e_mb`, `development_kgco2e_mb_sd`, `inventory_kgco2e_mb`, `inventory_kgco2e_mb_sd` | 6, market-based |
-| `CAIWC_version`, `wue_rung`, `ewif_rung`, `emb_water_rung` | Reference |
-| `it_energy_kwh`, `dev_it_energy_kwh` | 7 |
-| `water_onsite_l`, `water_generation_l`, `water_embodied_l` | 7 |
-| `dev_water_onsite_l`, `dev_water_generation_l`, `dev_water_embodied_l` | 7 |
-| `inference_water_l`, `inference_water_l_sd`, `development_water_l`, `development_water_l_sd`, `inventory_water_l`, `inventory_water_l_sd` | 7 |
-| `water_onsite_scarcity_l_eq`, `water_generation_scarcity_l_eq`, `water_embodied_scarcity_l_eq` | 7 |
-| `dev_water_onsite_scarcity_l_eq`, `dev_water_generation_scarcity_l_eq`, `dev_water_embodied_scarcity_l_eq` | 7 |
-| `inference_water_scarcity_l_eq`, `development_water_scarcity_l_eq`, `inventory_water_scarcity_l_eq` | 7 |
-| `open_weight` | CLEER table |
-| `data_center_region`, `grid_ci_gco2e_per_kwh` | Reference (records the grid factor applied, §8) |
-| `data_quality_flags` | Validation |
+| `activity_date`, `customer_id`, `tool`, `provider`, `model_name`, `product` | Usage row |
+| `join_provider` | The provider row joined (§2.1) |
+| `activity_rung` | 1 on every row: direct token telemetry (CAIEC §3.1) |
+| `cleer_model_id`, `crosswalk_method` (name, alias or fallback), `proxy_confidence`, `open_weight` | §3, model table |
+| `cleer_version`, `CAIEC_version` | Tables |
+| `accel_kwh_input_uncached`, `accel_kwh_input_cached`, `accel_kwh_output`, `accel_energy_kwh`, `accel_kwh_sd` | Step 1 |
+| `dev_ratio`, `dev_ratio_rung`, `dev_accel_energy_kwh`, `dev_accel_kwh_sd`, `dev_relative_sd` | Step 2 |
+| `facility_uplift_factor`, `facility_energy_kwh`, `dev_facility_uplift_factor`, `dev_facility_energy_kwh` | Step 3 |
+| `data_center_region`, `inference_scope` | Usage row |
+| `grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung` | Factors applied to the inference leg |
+| `operational_gco2e_lb`, `dev_operational_gco2e_lb` | Step 4 |
+| `construction_gco2e`, `dev_construction_gco2e` | Step 5 |
+| `embodied_gco2e`, `dev_embodied_gco2e` | Step 6 |
+| `inference_kgco2e`, `inference_kgco2e_sd`, `relative_sd` | Step 7 |
+| `development_kgco2e`, `development_kgco2e_sd` | Step 7 |
+| `inventory_kgco2e`, `inventory_kgco2e_sd`, `inventory_ratio` | Step 7 |
+| `CAIWC_version`, `wue_rung`, `ewif_rung`, `emb_water_rung` | Water factors applied |
+| `it_energy_kwh`, `dev_it_energy_kwh` | Step 8 |
+| `water_onsite_l`, `water_generation_l`, `water_embodied_l` and their `dev_` versions | Step 8 |
+| `inference_water_l`, `inference_water_l_sd`, `development_water_l`, `development_water_l_sd`, `inventory_water_l`, `inventory_water_l_sd` | Step 8 |
+| `water_onsite_scarcity_l_eq`, `water_generation_scarcity_l_eq`, `water_embodied_scarcity_l_eq` and their `dev_` versions | Step 8 |
+| `inference_water_scarcity_l_eq`, `development_water_scarcity_l_eq`, `inventory_water_scarcity_l_eq` | Step 8 |
+| `data_quality_flags` | §7, separated by semicolons |
 
-### Uncertainty
+## 6. Reporting
 
-Aggregation and reporting follow the uncertainty rules below.
+### 6.1 Which footprint
 
-We provide absolute standard deviations (`inference_kgco2e_sd`, `development_kgco2e_sd` and `inventory_kgco2e_sd`). Sum absolute SDs when aggregating daily rows to a month or tool; relative SDs cannot be added. Sum the corresponding emissions column, then calculate relative SD at the end:
+| Use | Footprint |
+| --- | --- |
+| Corporate GHG inventory | Inventory |
+| Engineering carbon telemetry, such as cost and carbon dashboards | Inference |
+| Public model-efficiency comparison, such as the CLEER Dashboard | Inference |
 
-```
-rollup_sd_kg       = SUM(inference_kgco2e_sd)   -- linear sum, not root-sum-square
-rollup_total_kg    = SUM(inference_kgco2e)
-rollup_relative_sd = rollup_sd_kg / rollup_total_kg
+CAIEC §10.4 explains the choice.
 
--- identically, on its own columns, for the inventory footprint
-rollup_inv_sd_kg = SUM(inventory_kgco2e_sd)
-rollup_inv_kg    = SUM(inventory_kgco2e)
-```
+Label every figure inference footprint or inventory footprint, including in assurance files, and show `inventory_ratio` beside an inference figure. Water figures take the same labels.
 
-Water standard deviations (`inference_water_l_sd`, `development_water_l_sd` and `inventory_water_l_sd`) roll up the same way.
+Each release states here the share of development in the inventory footprint and the resulting `inventory_ratio`, from its provider table (CAIEC §10.2).
 
-Turn the rolled-up total and SD into a range only at the end, after summing, in the same form as the factors (§4.1): the range of one standard deviation of the log-normal with that estimate and SD.
+### 6.2 Rolling up uncertainty
+
+Sum the absolute standard deviations when you aggregate rows, and calculate the relative value only at the end. Relative standard deviations cannot be added.
 
 ```
-s2         = ln(1 + (rollup_sd_kg / rollup_total_kg)²)
-median     = rollup_total_kg / exp(s2 / 2)
+rollup_kg          = SUM(inference_kgco2e)
+rollup_sd_kg       = SUM(inference_kgco2e_sd)      -- a linear sum, not root-sum-square
+rollup_relative_sd = rollup_sd_kg / rollup_kg
+```
+
+Do the same for the inventory footprint and for water, each on its own columns. The linear sum follows CAIEC §11.1.
+
+Turn a rolled-up total and its standard deviation into a range only at the end, in the same form as the factors (§4.1):
+
+```
+s2         = ln(1 + (rollup_sd_kg / rollup_kg)²)
+median     = rollup_kg / exp(s2 / 2)
 gsd        = exp(√s2)
 range_low  = median / gsd
 range_high = median × gsd
 ```
 
-Never add up the factors' `_lo` or `_hi` columns, or per-row ranges: the result is not the range of the total.
+Never add up `_lo` or `_hi` columns or per-row ranges: the result is not the range of the total.
 
-CAIEC uses a linear sum as the bounding case (§11.1). Combining uncertainties in quadrature would assume independent errors and produce a narrower range, but model estimates share methodology and calibration data. The linear sum avoids understating uncertainty under this assumption.
-
-SUM skips nulls in SQL and in most data tools, so the rollup SD covers only rows that carry one. Record the share of the total it covers:
+SUM skips nulls, so the rolled-up standard deviation covers only rows that have one. Record its coverage, and state it beside the range when it is below 100%. Report no range when it is 0%.
 
 ```
 rollup_sd_coverage = SUM(inference_kgco2e WHERE inference_kgco2e_sd IS NOT NULL) / SUM(inference_kgco2e)
--- identically for the inventory footprint
 ```
 
-State the coverage alongside the range when it is below 100%, and report no range when it is 0%.
+### 6.3 Labels
 
-Present the estimate with its range and label the range as one standard deviation. Its coverage depends on correlations between model errors, which are not established. With perfectly correlated errors, the range is roughly a 68% range; with independent errors, the same range covers more. Neither correlation assumption can be substantiated, so CAIEC describes how the bounding range is calculated and assigns no coverage percentage. For example:
-
-- Report: "142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
-- Avoid: "142.6 tCO₂e (68% confidence interval 94.6–190.3)"
-- Avoid: "142.6 ± 51.4 tCO₂e": a symmetric band misstates the shape of the uncertainty and can reach below zero
-
-Do not widen the range to 1.96 standard deviations to imply 95% coverage. That percentage is unsupported.
-
-Include the footprint name in the label along with the uncertainty measure. For example, using illustrative values:
+Give the estimate with its range, and label the range "1 standard deviation" (CAIEC §11.1). Do not give it a confidence percentage, and do not widen it to 1.96 standard deviations to suggest 95%. The figures below are illustrative.
 
 - Report: "Inventory footprint 342.2 tCO₂e (range 150.9–525.7 tCO₂e, 1 standard deviation), of which model development 199.6 tCO₂e"
-- Alongside: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
+- Report: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation)"
 - Where coverage is below 100%: "Inference footprint 142.6 tCO₂e (range 94.6–190.3 tCO₂e, 1 standard deviation, quantified for 99.6% of the total)"
 - Avoid: "342.2 tCO₂e" with no footprint named
-- Market-based, as a secondary figure after the location-based ones: "Market-based: inventory footprint 301.5 tCO₂e (range 133.0–463.2 tCO₂e, 1 standard deviation)"
+- Avoid: "142.6 tCO₂e (68% confidence interval 94.6–190.3)"
+- Avoid: "142.6 ± 51.4 tCO₂e", which misstates the shape of the uncertainty and can reach below zero
+- Avoid: calling a CLEER figure market-based (§5, Step 4)
 
-Market-based totals roll up and take their range in the same way, from their own columns (`inventory_kgco2e_mb_sd` and so on).
+Report the estimate and give its range beside it. Do not add the uncertainty to the estimate.
 
-The development range is wider because `dev_ratio` uses reconstructed spending and capacity data in place of measured energy. It carries the CLEER uncertainty plus the uncertainty in that ratio. Combining them in quadrature would assume independence that has not been established.
+### 6.4 Publishing and attribution
 
-Report the estimate and disclose its range alongside it. Adding uncertainty to the estimate would double-count conservatism already built into factor selection.
-
-**Publishing results.** Outputs can go into GHG inventories and other disclosures, presented at an aggregated level that does not reveal individual factor values. A per-model figure published next to its token count would let a reader back out the factor, so aggregate across models or publish one figure without the other. When you publish, cite the source, for example:
+Your agreement sets how much detail you can publish; `LICENSE.md` summarizes it. In every case, do not publish factor values, and do not publish results in a form that lets a reader work them out. A per-model figure next to its token count, for example, gives away the factor. When you publish results, cite the source:
 
 "AI energy and emissions estimates calculated using CLEER factors from Sustainable AI Group (Release CLEER-Text-MMYY)."
 
-## 6. Request-based usage
-
-This specification covers usage reported in tokens. A tool that reports requests or users without token counts, such as a chat assistant app or AI features in a productivity suite, needs an activity bridge table, which SAIG builds under a separate engagement. It replaces Step 1 for those rows and leaves Steps 1c to 7 and the output schema unchanged.
-
 ## 7. Validation
 
-| Check | Rule | On failure |
-| --- | --- | --- |
-| Input identity | uncached + cached + cache_creation = input_tokens | Flag; do not correct |
-| Total identity | input_tokens + output_tokens = total_tokens, after the mapping in §2 (for Google, input includes tool-use prompt tokens and output includes thinking tokens) | Flag; check the field mapping before correcting |
-| Non-negative | All token, request and cost fields ≥ 0 | Flag |
-| Hardware class | For closed models, CLEER table value equals the joined provider row's value. Open-weight rows join their serving provider and are not checked | Flag |
-| Non-text usage | Audio, image and video usage fields are null or zero | Flag and exclude for now |
-| Reasoning tokens | output_tokens includes reasoning or thinking tokens where the source reports them separately | Flag; add them before calculating |
-| Coverage | Share of tokens *not* covered by CLEER-matched models | Should be under 0.1% |
-| Default provider | Row joins to the default provider row | Flag |
-| Development factors | Every provider row carries a dev_ratio and a dev_idle_uplift | Flag; do not default silently |
-| Footprint identity | inference_kgco2e + development_kgco2e = inventory_kgco2e | Flag |
-| Water factors | A provider row with a `CAIWC_version` has every water factor | Flag; leave that row's water fields null |
-| Water identity | inference_water_l + development_water_l = inventory_water_l | Flag |
-| Customer identifier | Every usage and output row carries a customer identifier | Flag |
-| Alias uniqueness | Each alias appears on only one row and matches no cleer_model_id | Flag |
-| Standard deviations | Closed-model rows (open_weight = FALSE) carry both SDs. Open-weight rows carry none | Flag |
-| Grid factor | A row with data_center_region uses a regional factor at grid_ci_rung 1; a row without one uses the provider table value | Flag |
+### 7.1 Checks
 
-**Reference test case.** Run these three rows through your implementation and compare against the values below, rounded to four significant figures. All three rows carry 100,000,000 uncached input, 400,000,000 cached input, 50,000,000 cache creation input and 20,000,000 output tokens. The second row checks the tpu-served provider path, and the third checks an open-weight model joined on its serving provider, with null standard deviations. `cleer_reference.py --selftest` reproduces all three rows from `reference_case.json`, delivered with this release. Run the script on a sample of your own usage data to compare against your implementation row by row.
+The reference script writes each failed check to `data_quality_flags`.
+
+| Check | Rule | Flag | On failure |
+| --- | --- | --- | --- |
+| Input identity | uncached + cached + cache creation = `input_tokens` | `input_identity` | Flag; do not correct |
+| Total identity | `input_tokens` + `output_tokens` = `total_tokens`, after the mapping in §2.2 | `total_identity` | Check the mapping before correcting |
+| Non-negative | Token, request and cost fields ≥ 0 | `negative_value` | Flag |
+| Reasoning tokens | Thinking tokens reported separately, in a `thinking_tokens` column, are included in `output_tokens` | `thinking_tokens_separate` | Add them to `output_tokens`, then recalculate |
+| Model coverage | Every model matched by name or alias | `fallback_provider_tier`, `fallback_table` | Fallback applied (§3.3); request coverage |
+| Default provider | The row joins the default provider row | `default_provider` | Check `provider` |
+| Open-weight tool | An open-weight row's `tool` matches a serving provider (§2.1) | `open_weight_tool_unmapped` | Check `tool` |
+| Provider | The usage row's `provider` equals the provider row joined | `provider_mismatch` | Check `provider` |
+| Hardware class | For closed models, the model and provider rows have the same `hardware_class` | `hardware_class_mismatch` | Flag |
+| Development factors | The provider row has `dev_ratio` and `dev_idle_uplift` | `development_factors_missing` | Do not default silently |
+| Standard deviations | Closed-model rows have standard deviations | `sd_missing_closed` | Flag |
+| Region | A row with `data_center_region` finds it in the regional table | `region_without_factor` | Provider table values applied |
+| Footprint identity | inference + development = inventory | `footprint_identity` | Flag |
+| Water factors | The provider row has every water factor | `water_factors_missing` | Water fields left null |
+| Water identity | inference + development water = inventory water | `water_identity` | Flag |
+| Out of scope | Image, audio, video, realtime and embedding usage (§2.4) | Row excluded | Report separately |
+
+Two checks apply to the tables when you load them: each alias appears on one row only and matches no `cleer_model_id`, and closed-model rows have standard deviations while open-weight rows have none. The script prints a warning if either fails.
+
+### 7.2 Reference test case
+
+Run these three rows through your implementation and compare with the values below, at four significant figures. Each row has 100,000,000 uncached input, 400,000,000 cached input, 50,000,000 cache creation input and 20,000,000 output tokens. The second row tests the TPU-served provider path; the third tests an open-weight model joined on its serving provider, with null standard deviations. `python cleer_reference.py --selftest` reproduces all three from `reference_case.json`.
 
 Each release gives here the expected values of the reference test case for its tables. They come with the licensed package, with the reference script that reproduces them.
 
-## 8. Assumptions
+Then run the script and your implementation on the same extract of your own usage, join the outputs on `activity_date`, `customer_id`, `tool` and `model_name`, and compare column by column. Matching differences show first in `cleer_model_id` and `crosswalk_method`, and provider join differences in `join_provider`.
 
-Closed-model providers' usage data contains no data-center or region information, so 3 factors use documented defaults. Each has a defined route to replacement when better evidence becomes available.
+## 8. Defaults and evidence tiers
 
-PUE = 1.45 (rung 3) is the US data-center average for 2024 from LBNL's 2025 update, also used in Watershed's AI emissions framework (CAIEC §5.4). Purpose-built AI campuses can be more efficient; Google discloses 1.09. Frontier providers increasingly serve requests from contracted third-party capacity, however, whose efficiency is neither published by the operator nor covered by the provider's fleet reporting. Its efficiency cannot be verified, so the calculation retains the documented default.
+Each provider factor has an evidence tier ("rung"), recorded in its `_rung` column. The ladders below show which value applies at each rung and which applies today. The evidence and reasoning are in the reports.
 
-Grid intensity = 640 gCO₂e/kWh (rung 4) is a lifecycle factor for natural-gas generation, blended across the technology mix of behind-the-meter generation ordered for US AI data centers (CAIEC §6.4). It is about 1.6× the 410 gCO₂e/kWh US lifecycle default it replaces. Every AI provider and hyperscaler in the provider table has documented exposure to behind-the-meter gas generation serving AI capacity (CAIEC §6.4). This generation sits outside the grid mix, so published grid factors do not describe it. Providers do not disclose what share of serving load uses it. Without that share, a blended factor cannot be supported; the calculation applies the gas factor unblended.
+### 8.1 Grid intensity
 
-The gas factor is the largest source of conservatism in the calculation and the most likely to change. A provider can support a lower factor by disclosing generation data.
-
-Grid intensity and PUE are table values, with the following evidence ladders:
+CAIEC §6.1, §6.4 and §6.5. On the inference leg:
 
 ```
-grid intensity (inference leg):
   IF serving region confirmed:
-       documented on-site gas operating
-       in that region's grid zone      -> rung 4  provider gas factor
-       ELSE                            -> rung 1  regional grid factor (§4.5)
-  ELIF provider fleet factor applies -> rung 2  provider disclosure
-  ELIF documented on-site gas        -> rung 4  640 g/kWh   <- today
-  ELSE                               -> rung 3  410 g/kWh
-
-PUE:
-  IF facility PUE disclosed          -> rung 1  site figure
-  ELIF fleet PUE covers this capacity-> rung 2  provider figure
-  ELSE                               -> rung 3  1.45        <- today
+       onsite_gas_documented = TRUE                     -> rung 4  provider table factor
+       ELSE                                             -> rung 1  regional factor (§4.4)
+  ELIF provider fleet factor applies                    -> rung 2  provider disclosure
+  ELIF behind-the-meter gas exposure documented         -> rung 4  636 g/kWh   <- today, every provider row
+  ELSE                                                  -> rung 3  429 g/kWh
 ```
 
-**Regional factors from SAIG.** Where `data_center_region` is set (§2.1) and the region is in the regional factor table (§4.5), the table's values replace the provider table values for the inference leg. The rules:
+Grid intensity = 636 gCO₂e/kWh (rung 4) is CAIEC's lifecycle factor for behind-the-meter natural gas generation, applied unblended at provider level (CAIEC §6.4). The rung-3 default of 429 gCO₂e/kWh is the US lifecycle grid factor (CAIEC §6.3). The development leg always uses the provider table value.
 
-- It applies only to rows with a confirmed region. Rows with only a geography or global `inference_scope` keep the provider table values; no average is taken across the regions that might have served them.
-- It applies to the inference leg; the development leg keeps the provider table values.
-- Where the provider that runs the region has behind-the-meter gas generation operating in the region's grid zone (`onsite_gas_documented` = TRUE), the gas factor (rung 4) stays in place of the regional grid factors.
-- Google Cloud rows apply only where in-region processing is confirmed for the request. A Vertex AI regional endpoint alone does not confirm it (§2.1).
-- Market-based results use `grid_ci_mb_gco2e_per_kwh` where the table gives one and equal location-based results otherwise (§5, Step 3). The current table gives none.
+### 8.2 PUE
 
-The table joins on a field you already have and fills fields that are already in the output (`grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung`, `wue_rung`, `ewif_rung`, `operational_gco2e_mb`), so it needs no change to your usage schema, join logic or output schema. The reference script reads it with `--regional-factors regional_factors.csv`. A row whose region is not in the table keeps the provider table values and is flagged `region_without_factor`.
-
-You can also apply regional factors of your own: use a location-based lifecycle factor (generation plus upstream fuel supply, including grid losses) to stay consistent with CAIEC §6.3, set `grid_ci_rung` = 1, apply the behind-the-meter rule above, and record in `data_quality_flags` which factor you applied.
-
-Model development ratio. Providers in scope do not disclose their split between development and inference compute, so `dev_ratio` also uses a default. The sector-level proxy of 1.5 is supported by 2 independent estimates: Epoch AI's financial reconstruction of Anthropic's 2025 compute spending and SemiAnalysis's allocation of frontier-lab accelerator capacity. They agree within 1.2% (CAIEC §9.3). The ratio is rung 2 for Anthropic, whose spending is reconstructed, and rung 3 for every other provider. Both sources measure money or capacity rather than energy, introducing 2 effects in opposite directions (CAIEC §9.6). Development compute has higher sustained utilization than inference and uses different contract terms, suggesting an energy ratio above 1.5 and an understated development estimate. Development hardware also runs at higher average power than assumed in the embodied factor, so applying that factor likely overstates development embodied emissions. Both limitations are disclosed without adjustment. The evidence ladder is:
+CAIEC §5.4.
 
 ```
-dev_ratio:
-  IF provider discloses split -> rung 1  provider disclosure
-  ELIF reconstruction exists  -> rung 2  reconstructed           <- today (anthropic)
-  ELSE                        -> rung 3  cross-provider proxy    <- today (all other providers)
+  IF facility PUE disclosed            -> rung 1  site figure
+  ELIF fleet PUE covers this capacity  -> rung 2  provider figure
+  ELSE                                 -> rung 3  1.45   <- today, every provider row
 ```
 
-A provider can replace the current development ratio by disclosing its development and inference split. Generation data can similarly replace the gas factor. You can request both disclosures from your providers.
+PUE = 1.45 (rung 3) is the 2024 US data-center average from LBNL's 2025 update (CAIEC §5.4). Regional rows give rung 1 values where the provider reports them for the region or campus (§4.4).
 
-Water factors use documented defaults for the same reason. On-site water uses the US data-center WUE for 2024 (0.57 L/kWh of IT energy): LBNL's on-site water per kWh of total electricity multiplied by the 2024 PUE that is also the PUE default, so the two describe the same fleet and year. It is used without conversion; for cooling towers LBNL's figure includes blowdown, so it errs high. Generation water uses the US annual electricity water intensity from [Electricity Maps](https://app.electricitymaps.com/docs/reference/sustainability/water-intensity): direct freshwater consumption per kWh consumed, with imports traced to the plants that generated them and net reservoir evaporation assigned to hydropower. The figure excluding hydropower is published alongside as a sensitivity, because the allocation of reservoir evaporation is debated. Embodied water has 2 factors with different boundaries. The volume factor is fab process water for the accelerator package (logic die, HBM stacks and interposer), from the foundry's reported water per wafer. The scarcity-weighted factor is the accelerator's manufacturing life-cycle result, which covers the whole supply chain, so it is not the volume multiplied by an AWARE factor. Both are amortized like embodied carbon, over 3 years at the average accelerator power in CAIEC §7.3. Neither covers the host server. The evidence ladders are:
+### 8.3 Model development ratio
+
+CAIEC §9.3 and §9.4.
+
+```
+  IF provider discloses its energy split   -> rung 1  provider disclosure
+  ELIF provider LCA separates them         -> rung 2  provider life-cycle assessment
+  ELIF audited financial disclosure        -> rung 3  provider accounts   <- today (anthropic)
+  ELSE                                     -> rung 4  sector ratio        <- today (all other providers)
+```
+
+`dev_ratio` uses the sector ratio of 1.6 (CAIEC §9.3). It is rung 3 for Anthropic, whose audited accounts it comes from, and rung 4 for every other provider.
+
+### 8.4 Water
+
+CAIWC §3, §4 and §5.
 
 ```
 on-site water:
-  IF facility WUE disclosed           -> rung 1  site figure
-  ELIF fleet WUE covers this capacity -> rung 2  provider figure
-  ELSE                                -> rung 3  US default (LBNL)
+  IF facility WUE disclosed            -> rung 1  site figure
+  ELIF fleet WUE covers this capacity  -> rung 2  provider figure
+  ELSE                                 -> rung 3  US default (CAIWC §3.2)   <- today, every provider row
 
 generation water:
-  IF serving region disclosed         -> rung 1  Electricity Maps zone factor
-  ELIF provider disclosure applies    -> rung 2  provider figure
-  ELSE                                -> rung 3  US annual default
+  IF serving region confirmed          -> rung 1  regional factor
+  ELIF provider disclosure applies     -> rung 2  provider figure
+  ELSE                                 -> rung 3  US default (CAIWC §4.1)   <- today, every provider row
 
-embodied water:
-  IF provider discloses hardware water -> rung 1  provider figure
-  ELIF data cover this hardware class  -> rung 2  published data   <- today (GPU-served)
-  ELSE                                 -> rung 3  proxy            <- today (TPU-served, GPU factors x 1.61)
+manufacturing water:
+  IF provider discloses hardware water  -> rung 1  provider figure
+  ELIF data cover this hardware class   -> rung 2  published data   <- today (GPU-served)
+  ELSE                                  -> rung 3  proxy            <- today (TPU-served)
 ```
 
-Carbon and water treat behind-the-meter gas differently. For carbon, gas generation is the conservative assumption, so the grid intensity default uses it. Most behind-the-meter gas technologies use little water, so for water the grid factor is the conservative assumption. Until providers disclose the share of serving load supplied on site, each metric takes its own conservative bound.
+Generation water uses the grid factor even on rows at grid rung 4 (CAIWC §4.5).
 
-### Your own hardware data
+### 8.5 Your own data
 
-You can replace `embodied_gco2e_per_kwh_accel` with product carbon footprint data from your own provider. Convert the per-machine footprint to an intensity per accelerator kWh as in CAIEC §7.3:
+You can apply regional grid factors of your own. Use a location-based lifecycle factor (generation plus upstream fuel supply, including grid losses), as in CAIEC §6.3, set `grid_ci_rung` to 1, apply the `onsite_gas_documented` rule in §4.4, and record the factor you used in `data_quality_flags`.
+
+You can also replace `embodied_gco2e_per_kwh_accel` with your provider's product carbon footprint data. Convert the footprint per machine to an intensity per accelerator kWh:
 
 ```
 I_emb = M / (L × 8,760 × P_acc)
 ```
 
-where M is embodied emissions per serving machine, L is service life in years and P_acc is average accelerator power in kW. The current values assume:
+where M is embodied emissions per serving machine, L its service life in years and P_acc average accelerator power in kW. CAIEC §7.3 gives the values behind the current factors. Keep the host tray and distribution inside the boundary, as CAIEC §7.2 does, and apply the new value to both legs. Record the value and its source on each row, for example in `data_quality_flags`, so the result can be reproduced.
 
-| | GPU-served | TPU-served |
+## 9. Versions and updates
+
+Store the table versions on every output row and on each run.
+
+| Version | Example | Changes when |
 | --- | --- | --- |
-| Reference machine | HGX H100, 8 × H100 SXM | 8 × TPU v6e |
-| Boundary | Baseboard × 3.62 host tray × 1.12 distribution | Full machine including transport |
-| M | ≈5,325 kgCO₂e | ≈4,664 kgCO₂e |
-| P_acc | 2.24 kW (40% of 5.6 kW tray TDP) | 1.22 kW (measured) |
-| L | 3 years | 3 years |
+| `cleer_version` | CLEER-Text-1226 | The model table changes: a model added or re-benchmarked, a factor, range or alias revised |
+| `CAIEC_version` | CAIEC-1226 | The provider table's emissions or development factors change, or a provider is added |
+| `CAIWC_version` | CAIWC-1226 | The water factors change |
 
-Keep the host tray and distribution within the boundary, and apply the substituted value to both the inference and development legs. Blackwell-class hardware would raise GPU embodied intensity by about 20% (CAIEC §7.3). Record any substituted value and its source on the row, for example in `data_quality_flags`, so that `CAIEC_version` plus the substitution reproduces the result.
-
-## 9. Versioning
-
-Put 2 version strings on every calculated row, and a third on rows with water.
-
-| String | Format | Changes when |
-| --- | --- | --- |
-| `cleer_version` | CLEER-Text-0926 | Any change to the model factor table: new or re-benchmarked model, revised factor, range or standard deviation, revised alias |
-| `CAIEC_version` | CAIEC-0926 | Any change to the provider factor table: a rung reassignment, a revised uplift or embodied factor, a new provider |
-| `CAIWC_version` | CAIWC-1226 | Any change to the water factors in the provider factor table |
-
-Store both version fields on every output row, as well as on the run. When a factor changes, these fields identify which historical rows would change and allow you to recalculate only those rows. You can then decide whether to restate the prior period.
-
-Fields and calculation logic can change between releases as CLEER and CAIEC develop. A change that affects your integration is described in the Changelog and in an updated version of this specification, and prior releases stay usable for restating the periods they covered.
-
-`dev_ratio`, `dev_ratio_rel_sd`, `dev_ratio_rung` and `dev_idle_uplift` are part of the provider factor table. Revising any of them changes `CAIEC_version`.
-
-You decide when to move to a new release and whether to restate earlier periods, including periods previously calculated with another method.
+When a factor changes, the versions show which past rows it affects, so you can recalculate only those and decide whether to restate the period. Fields and calculation logic can change between releases; any change that affects your integration is described in the release's `README.md` and in this specification. Earlier releases stay usable for the periods they covered.
