@@ -19,7 +19,7 @@ View it online: <https://cleerdash.sustainableaigroup.com/factors-sample/>
 | --- | --- |
 | [`README.md`](README.md) | This page, as Markdown |
 | [`spec-preview.md`](spec-preview.md) | The CLEER Implementation Specification, with licensed values removed |
-| [`schema.json`](schema.json) | Every column of both factor tables, with its type and meaning |
+| [`schema.json`](schema.json) | Every column of the three factor tables, with its type and meaning |
 | [`cleer_model_factors.sample.csv`](cleer_model_factors.sample.csv) | Model factor table: synthetic rows in the release format |
 | [`provider_factors.sample.csv`](provider_factors.sample.csv) | Provider factor table: synthetic rows in the release format |
 | [`regional_factors.sample.csv`](regional_factors.sample.csv) | Regional factor table: synthetic rows in its format |
