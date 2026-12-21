@@ -7,7 +7,7 @@ This specification tells you how to turn AI token usage into energy, greenhouse 
 The methods behind the factors are in three public reports. This specification cites them by section (for example CAIEC §6.3):
 
 - [CLEER Technical Report](https://reports.sustainableaigroup.com/CLEER-Tech-Report/): how the per-token energy factors are estimated
-- [Closed AI Emissions Calculation](https://reports.sustainableaigroup.com/ai-emissions/): facility energy, emissions and the provider factors
+- [Closed AI Emissions Calculation](https://reports.sustainableaigroup.com/ai-emissions/): facility energy, emissions, and the provider and regional factors
 - [Closed AI Water Calculation](https://reports.sustainableaigroup.com/ai-water/): the water factors
 
 The package is licensed to your organization under your CLEER License Agreement. `LICENSE.md` summarizes what you can and cannot do with it.
@@ -317,7 +317,7 @@ How a regional row applies:
 
 The table fills fields that are already in the output (`grid_ci_gco2e_per_kwh`, `grid_ci_rung`, `pue_rung`, `wue_rung`, `ewif_rung`), so it needs no change to your usage or output schema.
 
-The method behind the regional values is documented with the CAIEC data, in [`data/regions/README.md`](https://github.com/sustainableaigroup/ai-emissions/blob/main/data/regions/README.md), and each row's `source` names the sources for its values.
+The regional values follow CAIEC §6.5 (grid), §6.4 (the `onsite_gas_documented` test) and §5.4 (PUE), and CAIWC for water. Each row's `source` names the sources for its values.
 
 ## 5. Calculation
 
@@ -380,7 +380,7 @@ dev_operational_gco2e_lb = dev_facility_energy_kwh × grid_ci_gco2e_per_kwh (pro
 
 `grid_ci_gco2e_per_kwh` in the output is the factor applied to the inference leg: the provider table value, or `grid_ci_lb_gco2e_per_kwh` where a regional row applies and `onsite_gas_documented` is FALSE.
 
-CLEER gives location-based emissions only. Do not label a CLEER figure market-based, and do not copy it into a market-based column. If you report market-based Scope 3 emissions, calculate them from `facility_energy_kwh` and `dev_facility_energy_kwh`:
+CLEER gives location-based emissions only (CAIEC §6.2). Do not label a CLEER figure market-based, and do not copy it into a market-based column. If you report market-based Scope 3 emissions, calculate them from `facility_energy_kwh` and `dev_facility_energy_kwh`:
 
 - Apply contractual instruments that you hold, or that the provider attributes to you, where they cover the facility serving you and meet the GHG Protocol Scope 2 quality criteria.
 - Otherwise use a residual-mix factor for the region.
@@ -593,7 +593,7 @@ Each provider factor has an evidence tier ("rung"), recorded in its `_rung` colu
 
 ### 8.1 Grid intensity
 
-CAIEC §6.1 and §6.4. On the inference leg:
+CAIEC §6.1, §6.4 and §6.5. On the inference leg:
 
 ```
   IF serving region confirmed:
