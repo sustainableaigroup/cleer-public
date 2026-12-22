@@ -18,6 +18,8 @@ features may be updated between data releases.
 - **Icons for measured and low-confidence models.** A shield marks open models measured directly. A chart
   line that turns to dashes marks closed-model estimates with a confidence score below 0.30 (CLEER
   Technical Report §5.2).
+- **The price chart shows a trend line**, the typical value at each price, in place of the lowest value
+  at each price. It names the 3 models furthest above and below.
 - **The model list opens newest first.**
 - **Verbosity** now covers 41 closed models, at each model's highest reasoning setting. Token counts are
   from Intelligence Index version 5.0, or from 4.3 scaled to match it. Models with only older counts
