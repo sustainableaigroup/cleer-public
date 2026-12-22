@@ -15,7 +15,7 @@ features may be updated between data releases.
   Analysis Intelligence Index, which has changed version several times since August (4.1, 4.3, 5.0 and 5.1).
   Scores from different versions can't be compared, and older models are not rescored, so no single
   score covers every model on the dashboard.
-- **Icons for measured and low-confidence models.** A ruler marks open models measured directly. A chart
+- **Icons for measured and low-confidence models.** A shield marks open models measured directly. A chart
   line that turns to dashes marks closed-model estimates with a confidence score below 0.30 (CLEER
   Technical Report §5.2).
 - **The model list opens newest first.**
