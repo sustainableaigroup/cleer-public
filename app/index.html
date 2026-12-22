@@ -95,6 +95,7 @@
   .gd p b{color:var(--ocean); font-weight:600;}
   .gd-eg{display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px 14px; align-items:center; margin:2px 0 14px;}
   .gd-eg .k{font-family:var(--mono); font-size:10px; color:var(--faint); white-space:nowrap;}
+  .gd-low{margin-top:8px;} .gd-low .mk{display:inline-block; width:15px; height:15px; vertical-align:-3px; margin-right:6px;}
   .gd-tr{position:relative; height:8px; border-radius:4px; background:var(--mist);}
   .gd-bd{position:absolute; top:0; bottom:0; left:36%; width:30%; border-radius:4px; background:var(--accent-soft); transition:background .5s;}
   .gd-tk{position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--accent); transition:background .5s;}
@@ -151,6 +152,8 @@
     background:var(--ocean); color:#fff; font-family:var(--sans); font-size:11.5px; line-height:1.55;
     padding:10px 12px; border-radius:9px; box-shadow:0 6px 18px rgba(3,56,69,.3);}
   .vinfo:hover + .vpop,.vinfo:focus + .vpop,.vpop:hover{display:block;}
+  .vcav{display:block; margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.22);} .vcav b{display:block; font-weight:600; margin-bottom:2px;}
+  .vcav span{display:block; position:relative; padding-left:11px; margin-top:4px;} .vcav span::before{content:""; position:absolute; left:0; top:.72em; width:5px; height:1px; background:rgba(255,255,255,.7);}
   .vpop::before{content:""; position:absolute; left:0; right:0; top:-10px; height:10px;}
   .vpop a{color:#fff; text-decoration:underline;}
   .vnote a{color:var(--accent); white-space:nowrap;}
@@ -226,7 +229,7 @@
   .row.k-open{background:linear-gradient(90deg,#fbf9f4 0 4px, var(--white) 4px);}
   .row-head{width:100%; text-align:left; background:transparent; border:0; cursor:pointer; color:inherit;
     font-family:var(--sans); padding:12px 20px; display:grid;
-    grid-template-columns:30px 104px minmax(150px,240px) 100px minmax(180px,1fr) 18px; align-items:center; gap:14px;}
+    grid-template-columns:30px 104px minmax(150px,240px) 100px 18px minmax(180px,1fr) 18px; align-items:center; gap:14px;}
   .rk{font-family:var(--mono); font-size:12.5px; color:var(--faint); text-align:right;}
   .prov{font-family:var(--mono); font-size:10px; letter-spacing:.6px; text-transform:uppercase; color:var(--muted);
     background:#eef2f3; border:1px solid var(--mist); border-radius:6px; padding:3px 7px; text-align:center;
@@ -234,11 +237,15 @@
   .rname{font-family:var(--inter); font-weight:600; font-size:16.5px; color:var(--ocean); min-width:0;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .rname small{font-family:var(--mono); font-weight:400; font-size:10.5px; color:var(--faint); margin-left:8px;}
-  .rmeas{position:absolute; top:50%; transform:translateY(-50%); margin-left:8px; font-family:var(--mono);
-    font-size:10px; letter-spacing:.4px; color:var(--muted); white-space:nowrap; pointer-events:none;}
-  .rmeas.left{margin-left:-8px; transform:translate(-100%,-50%);}
-  .rmeas-ph{display:none;}
-  @media (max-width:820px){ .rname small.rmeas-ph{display:inline;} }
+  .mk{width:17px; height:17px; display:block; flex:none; color:var(--teal);}
+  .mk-low{color:#B8663B;}
+  .rmkc{display:flex; justify-content:center;}
+  .rname .rmk{display:none; vertical-align:-3px; margin-left:7px;}
+  @media (max-width:820px){ .rname .rmk{display:inline-block;} .row-head .rmkc{display:none;} .rname small{display:block; margin:2px 0 0;} }
+  .lt-key{display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px 14px; font-family:var(--mono); font-size:11px; color:var(--muted);}
+  .lt-key span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
+  .lt-key .mk{width:15px; height:15px;}
+  .est-cap .mk,.clab .mk,.cmp-mname .mk,.gd-eg .mk{display:inline-block; width:14px; height:14px; vertical-align:-3px; margin-right:5px;}
   .rval{font-family:var(--mono); font-size:17.5px; color:var(--ink); text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums;}
   .rval .sd{font-size:12.5px; color:var(--orange); margin-left:6px;}
   .rval .u{font-size:11.5px; color:var(--muted); margin-left:4px;}
@@ -401,6 +408,7 @@
   .ch-legend{display:flex; flex-wrap:wrap; gap:7px 15px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);}
   .lg{font-family:var(--mono); font-size:10.5px; color:var(--muted); display:inline-flex; align-items:center; gap:6px;}
   .lg-d{width:10px; height:10px; border-radius:50%;}
+  .lg-d.lg-low{background:rgba(94,110,115,.25); border:1px dashed #5E6E73;}
   .ch-foot{display:flex; justify-content:space-between; align-items:center; gap:14px; margin-top:12px;
     padding-top:11px; border-top:1px solid var(--line); flex-wrap:wrap;}
   .ch-foot .saig-logo{height:26px;}
@@ -469,7 +477,7 @@
   .fade-in{animation:fadeUp .38s ease both;}
   :focus-visible{outline:2px solid var(--orange); outline-offset:2px; border-radius:5px;}
   @media (max-width:1000px){
-    .row-head{grid-template-columns:28px 100px minmax(130px,210px) 92px minmax(140px,1fr) 18px; gap:12px;}
+    .row-head{grid-template-columns:28px 100px minmax(130px,210px) 92px 18px minmax(120px,1fr) 18px; gap:12px;}
     .rname{font-size:15.5px;} .rval{font-size:16px;}
   }
   @media (max-width:820px){
@@ -618,9 +626,10 @@
         <h4>Reading a result</h4>
         <div class="gd-eg" aria-hidden="true">
           <span class="k">closed model</span><span class="gd-tr"><span class="gd-bd"></span><span class="gd-tk" style="left:50%"></span></span>
-          <span class="k">open model</span><span class="gd-tr"><span class="gd-tk" style="left:44%"></span></span>
+          <span class="k"><span id="gdMkM"></span>open model</span><span class="gd-tr"><span class="gd-tk" style="left:44%"></span></span>
         </div>
-        <p><span id="rangeNote"></span> Open models are measured directly, so they show a single tick and no range.</p>
+        <p id="rangeNote"></p>
+        <p class="gd-low"><span id="gdMkL"></span><b>Low confidence</b> means no open model we measured is a close match, so the estimate is extrapolated.</p>
       </section>
       <section class="gd-col">
         <h4>Comparing models</h4>
@@ -655,7 +664,12 @@
         <div class="vrow">
           <label class="sw"><input type="checkbox" id="verbToggle"> Adjust for verbosity</label>
           <span class="vinfo" tabindex="0" role="button" aria-label="About the verbosity adjustment" aria-describedby="vpop">i</span>
-          <div class="vpop" id="vpop" role="tooltip">Models produce very different numbers of tokens for the same task, especially when reasoning. By default every model gets the same workload. Turn this on to scale each model's output tokens by its verbosity relative to the median model, based on output tokens per task in the Artificial Analysis Intelligence Index (highest reasoning setting). Input tokens are unchanged. Models without verbosity data are hidden.</div>
+          <div class="vpop" id="vpop" role="tooltip">Models produce very different numbers of tokens for the same task, especially when reasoning. By default every model gets the same workload. Turn this on to scale each closed model's output tokens by how many it used per task on the Artificial Analysis Intelligence Index, relative to the median. Input tokens are unchanged.
+            <span class="vcav"><b>Read with care</b>
+            <span>Token counts are at each model's highest reasoning setting. Lower settings can use several times fewer.</span>
+            <span>They come from benchmark tasks, so your own usage may differ.</span>
+            <span>The index changes over time. Counts are from version 5.0, or from 4.3 scaled to match it.</span>
+            <span>Open models, and closed models without comparable data, are hidden.</span></span></div>
         </div>
         <div class="vrow" id="drow" hidden>
           <label class="sw"><input type="checkbox" id="devToggle"> Include development</label>
@@ -786,7 +800,6 @@ function normalisePayload(payload){
       basis:m.estimation_basis,
       conf:m.confidence,
       hw:m.hardware,
-      intel:m.intelligence_index,
       rel:m.release_month,
       price:typeof m.output_price_usd_per_mtok==="number"?m.output_price_usd_per_mtok:null,
       batch:m.selected_batch_size,
@@ -799,7 +812,7 @@ function normalisePayload(payload){
       vres
     };
   });
-  return {batches:payload.batchSizes,workloads,models,generatedAt:payload.generatedAt,dataUpdated:payload.dataUpdated||null,
+  return {batches:payload.batchSizes,workloads,models,generatedAt:payload.generatedAt,dataUpdated:payload.dataUpdated||null,pricesChecked:payload.pricesChecked||null,
     methodology:payload.methodology||{}, uncertainty:payload.uncertainty||null, water:payload.water||null};
 }
 
@@ -903,7 +916,7 @@ const METRICS={
 };
 const TIERS=["light","typical","heavy"];
 const state={metric:"energy",view:"list",uc:"agentic",tier:"typical",provider:"all",q:"",
-  provs:[], sortKey:"value",sortDir:"desc",showClosed:true,showOpen:true,open:null,
+  provs:[], sortKey:"release",sortDir:"desc",showClosed:true,showOpen:true,open:null,
   cmpMode:"models",cmpA:"Claude Haiku 4.5",cmpB:"Claude Opus 4.7",cmpW:"chat.typical",
   chX:"price",chColour:"provider",chFront:true,chLog:true,
   pue:1.45,ci:640,wloc:"us",wcool:"us",asmOpen:false,verb:false,dev:false};
@@ -1080,8 +1093,17 @@ function confBand(c){
   if(c>0.85) return {c:"#4B9DA3",t:"Strong match",d:"Very close to the open models we benchmarked."};
   if(c>=0.55) return {c:"#4B9DA3",t:"Good match",d:"Comfortably within range of benchmarked open models."};
   if(c>=0.30) return {c:"#F2A74C",t:"Weaker match",d:"Fewer close analogues among the open models available."};
-  return {c:"#DD784F",t:"Extrapolated",d:"Weak match to any open model, so the estimate reaches beyond the measured range."};
+  return {c:"#DD784F",t:"Low confidence",d:LOW_NOTE};
 }
+/* Two marks, used wherever a model is listed: a ruler for measured, a chart line that runs on as dashes for low confidence. */
+const MARK={
+  measured:`<svg class="mk" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.2" y="5.4" width="15.6" height="7.2" rx="1.6"/><path d="M4.4 5.6v2.6M7.5 5.6v3.8M10.5 5.6v2.6M13.6 5.6v3.8"/></svg>`,
+  low:`<svg class="mk mk-low" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.4 2.6v11.2a1.6 1.6 0 0 0 1.6 1.6h11.8" stroke-width="1.3" opacity=".55"/><path d="M5.4 12.2c2 0 3.3-.7 4.3-2.2"/><path d="M11.1 7.6l1.1-1.8M13.5 3.9l1.1-1.6"/></svg>`};
+const markOf=m=>m.kind==="Open"?"measured":isLow(m)?"low":"";
+const MARK_T={measured:"Measured directly on known hardware",low:"Low confidence"};
+/* Closed-model estimates below 0.30 are labeled wherever the model is named (CLEER Technical Report §5.2). */
+const LOW_NOTE="No close match among the open models measured, so the estimate reaches beyond the measured range.";
+const isLow=m=>m.conf!=null&&m.conf<0.30;
 function filtered(){
   let l=MODELS.filter(m=>(m.kind==="Closed"&&state.showClosed)||(m.kind==="Open"&&state.showOpen));
   if(state.provs.length) l=l.filter(m=>state.provs.includes(m.provider));
@@ -1092,7 +1114,6 @@ function visible(){
   const d=state.sortDir==="asc"?1:-1, v=m=>val(m).v, num=(x,fb)=>x==null?fb:x;
   const cmp={value:(a,b)=>(v(a)-v(b))*d,
     price:(a,b)=>(num(a.price,Infinity)-num(b.price,Infinity))*d||v(a)-v(b),
-    intel:(a,b)=>(num(a.intel,-1)-num(b.intel,-1))*d||v(a)-v(b),
     release:(a,b)=>String(a.rel||"").localeCompare(String(b.rel||""))*d||v(a)-v(b),
     name:(a,b)=>a.name.localeCompare(b.name)*d}[state.sortKey];
   return [...filtered()].sort(cmp);
@@ -1129,15 +1150,16 @@ function renderList(){
   const list=visible(); let c=0;
   list.forEach(m=>{const x=val(m); c=Math.max(c,x.hi??x.v);}); c*=1.04;
   const U=M().unit;
-  const KEYS=[["value",U],["price","output price"],["intel","performance"],["release","release date"],["name","name"]];
-  const HEAD={value:"Ranked by "+state.metric,price:"Ranked by output price",intel:"Ranked by performance",
+  const KEYS=[["value",U],["price","output price"],["release","release date"],["name","name"]];
+  const HEAD={value:"Ranked by "+state.metric,price:"Ranked by output price",
     release:"By release date",name:"By name"};
   const arrow=state.sortDir==="asc"?"↑":"↓";
   const DIRL={value:["Highest first","Lowest first"],price:["Highest first","Lowest first"],
-    intel:["Highest first","Lowest first"],release:["Newest first","Oldest first"],name:["Z–A","A–Z"]};
+    release:["Newest first","Oldest first"],name:["Z–A","A–Z"]};
   view.innerHTML=`<div class="listhead">
       <span class="lt"><span class="lt-k">${HEAD[state.sortKey]}</span><span class="lt-n">${list.length} model${list.length===1?"":"s"}</span>${
-        [state.verb&&"verbosity-adjusted",state.dev&&"incl. model development"].filter(Boolean).map(t=>`<span class="lt-q">${t}</span>`).join("")}</span>
+        [state.verb&&"verbosity-adjusted",state.dev&&"incl. model development"].filter(Boolean).map(t=>`<span class="lt-q">${t}</span>`).join("")}<span class="lt-key">${
+        [["measured","measured"],["low","low confidence"]].filter(([k])=>list.some(m=>markOf(m)===k)).map(([k,l])=>`<span>${MARK[k]}${l}</span>`).join("")}</span></span>
       <div class="pdrop sdrop" id="sdrop">
         <button class="chip pd-btn" id="sdBtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="pd-k">Sort</span> <span>${KEYS.find(k=>k[0]===state.sortKey)[1]} ${arrow}</span> <span class="pd-car">▾</span></button>
         <div class="pd-pop" role="group" aria-label="Sort">${
@@ -1154,23 +1176,21 @@ function rowHTML(m,rank,c){
   const x=val(m), open=state.open===m.name, U=M().unit, isOpen=m.kind==="Open";
   const has=x.lo!=null, lo=has?x.lo:x.v, hi=has?x.hi:x.v;
   const l=sq(lo,c)*100, r=sq(hi,c)*100, w=Math.max(2,r-l), mk=sq(x.v,c)*100;
-  /* Open models have no range: a "measured" note beside the tick says why (in the name line on phones). */
-  const meas = has ? '' : (mk>62
-    ? `<span class="rmeas left" style="left:${l.toFixed(1)}%">measured</span>`
-    : `<span class="rmeas" style="left:${(l+w).toFixed(1)}%">measured</span>`);   // placed beyond the marker's edge, not its centre
-const meta = state.sortKey==="price"?(m.price==null?"":price(m.price)+" / 1M out"):(state.sortKey==="intel"?("AAII "+(m.intel??"—")):(state.sortKey==="release"?formatReleaseMonth(m.rel):""));  return `<div class="row${open?' open':''}${isOpen?' k-open':''}" data-m="${m.name.replace(/"/g,'&quot;')}">
-    <button class="row-head" aria-expanded="${open}" aria-label="${m.name}, ${fmt(x.v)} ${U}${has?`, range ${fmt(lo)} to ${fmt(hi)}`:''}">
+  const mark=markOf(m), markHTML=mark?`<span class="rmk" title="${mark==="low"?MARK_T.low+": "+LOW_NOTE:MARK_T.measured}">${MARK[mark]}</span>`:"";
+const meta = state.sortKey==="price"?(m.price==null?"":price(m.price)+" / 1M out"):(state.sortKey==="release"?formatReleaseMonth(m.rel):"");  return `<div class="row${open?' open':''}${isOpen?' k-open':''}" data-m="${m.name.replace(/"/g,'&quot;')}">
+    <button class="row-head" aria-expanded="${open}" aria-label="${m.name}, ${fmt(x.v)} ${U}${has?`, range ${fmt(lo)} to ${fmt(hi)}`:''}${mark==='low'?', low confidence':mark?', measured':''}">
       <span class="rk">${rank}</span><span class="prov">${m.provider}</span>
-      <span class="rname">${m.name}${meta?`<small>${meta}</small>`:''}${has?'':'<small class="rmeas-ph">measured</small>'}</span>
+      <span class="rname">${m.name}${markHTML}${meta?`<small>${meta}</small>`:''}</span>
       <span class="rval">${fmt(x.v)}<span class="u">${U}</span></span>
-      <span class="rbar"><span class="rband grow-x${has?'':' solid'}" style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%"></span>${has?`<span class="rmean" style="left:${mk.toFixed(1)}%"></span>`:''}${meas}</span>
+      <span class="rmkc">${markHTML}</span>
+      <span class="rbar"><span class="rband grow-x${has?'':' solid'}" style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%"></span>${has?`<span class="rmean" style="left:${mk.toFixed(1)}%"></span>`:''}</span>
       <span class="rchev">${open?'▴':'▾'}</span>
     </button>${open?detail(m,x):""}</div>`;
 }
-const METHLINK_C=`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-0926 ↗</a></div>`;
+const METHLINK_C=()=>`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-${String((DB&&DB.methodology&&DB.methodology.accounting)||"CAIEC-1226").split("-").pop()} ↗</a></div>`;
 const methLink=()=>state.metric==="water"
   ?`<div class="mlink">Factors and sources: <a href="${WATER.report}" target="_blank" rel="noopener noreferrer">Closed AI Water Calculation-1226 ↗</a></div>`
-  :METHLINK_C;
+  :METHLINK_C();
 const FACTORS=`<div class="gated"><b>CLEER Factors</b>Per-token intensity factors for carbon accounting and engineering telemetry integration. <a href="/factors-sample/" target="_blank" rel="noopener">See a sample →</a> <a href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Reach out →</a></div>`;
 const SCEN={
   energy:`<div class="scen"><b>CLEER estimates accelerator energy</b> for each model. The remaining components are added using defensible assumptions drawn from the latest research, standards, and established methodologies. PUE can be modified in the top right of the dashboard.</div>`,
@@ -1220,17 +1240,9 @@ function scarcityHTML(x){
 }
 function tiles(m,x){
   const items=[["basis",m.basis],["hardware",m.hw],["released",formatReleaseMonth(m.rel)],
-    ["performance",m.intel??"—"],["output price / 1M tokens",price(m.price)]];
+    ["output price / 1M tokens",price(m.price)]];
   if(state.verb&&m.verb!=null) items.push(["verbosity vs median","×"+m.verb.toFixed(2)]);
-  return items.map(a=>{
-    if(a[0]==="performance"){
-      return `<a class="tile" href="https://artificialanalysis.ai/evaluations/artificial-analysis-intelligence-index"
-        target="_blank" rel="noopener" title="Artificial Analysis Intelligence Index v4.3.2"
-        style="text-decoration:none;color:inherit">
-        <div class="tv">${a[1]}</div><div class="tl">${a[0]}</div></a>`;
-    }
-    return `<div class="tile"><div class="tv">${a[1]}</div><div class="tl">${a[0]}</div></div>`;
-  }).join("");
+  return items.map(a=>`<div class="tile"><div class="tv">${a[1]}</div><div class="tl">${a[0]}</div></div>`).join("");
 }
 
 const TPU_EXPL = `<div class="tpu-ex">
@@ -1238,7 +1250,7 @@ const TPU_EXPL = `<div class="tpu-ex">
 
   <p><b>Google's energy anchor:</b> We instead anchor Gemini estimates to Google's published disclosure. Gemini 2.0 Flash is used as the calibration model because it was the default Gemini Apps model for most of the disclosure period and is the most plausible model underlying Google's median-query result.</p>
 
-  <p><b>Energy estimation:</b> Each Gemini model is projected from its own Artificial Analysis latency/throughput data. TPU generation, accelerator count, utilization, batch size and request latency are treated as uncertain inputs and propagated through a Monte Carlo simulation.</p>
+  <p><b>Energy estimation:</b> Each Gemini model is projected from its own latency and throughput, as measured by third parties. TPU generation, accelerator count, utilization, batch size and request latency are treated as uncertain inputs and propagated through a Monte Carlo simulation.</p>
 
   <p><b>TPU assumptions.:</b> Utilization is sampled from a 30-60% range derived from published TPU power measurements. Models released before November 2025 are assigned to Trillium (v6e), while newer models can use either v6e or Ironwood. TPU counts are scaled by model tier.</p>
 
@@ -1255,13 +1267,13 @@ function devNote(m,x){
   return `<p class="dnote" style="margin-top:12px">Includes model development: ×${m.dev.ratio} development ratio on accelerator energy (Emissions Calculation §9.5). Multiplier for each phase: ${parts}. Development holds no idle capacity in reserve.${open}</p>`;
 }
 /* Estimate and range at the top of an expanded card: the range is printed only here, not in the row. */
-function estHTML(x){
+function estHTML(x,m){
   const U=M().unit;
   if(x.lo==null) return `<div class="estbox"><p class="dh">Estimate</p>
-    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span><span class="est-cap">measured directly, no range</span></div></div>`;
+    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span><span class="est-cap">${MARK.measured}measured directly, no range</span></div></div>`;
   const span=Math.max(x.hi-x.lo,x.v*0.02), a=Math.max(0,x.lo-span*0.45), b=x.hi+span*0.45, p=v=>((v-a)/(b-a)*100);
   return `<div class="estbox"><p class="dh">Estimate and range (${RANGE_LABEL})</p>
-    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span></div>
+    <div class="est-v">${fmt(x.v)}<span class="u">${U}</span>${isLow(m)?`<span class="est-cap">${MARK.low}low confidence, extrapolated</span>`:""}</div>
     <div class="est-bar" aria-hidden="true"><span class="est-band" style="left:${p(x.lo).toFixed(1)}%;width:${(p(x.hi)-p(x.lo)).toFixed(1)}%"></span><span class="est-tick" style="left:${p(x.v).toFixed(1)}%"></span></div>
     <div class="est-ends"><span class="lo" style="left:${p(x.lo).toFixed(1)}%">${fmt(x.lo)}</span><span class="hi" style="left:${p(x.hi).toFixed(1)}%">${fmt(x.hi)}</span></div>
     <span class="sr">Range ${fmt(x.lo)} to ${fmt(x.hi)} ${U}</span></div>`;
@@ -1274,7 +1286,7 @@ function detail(m,x){
   if(m.kind==="Open"){
     return `<div class="det"><div class="det-in">
       <div>
-        ${estHTML(x)}
+        ${estHTML(x,m)}
         <p class="dnote" style="margin:0 0 16px">
           Open model, benchmarked on known hardware. These measurements are the calibration base for the closed-model estimates.
         </p>
@@ -1304,7 +1316,7 @@ function detail(m,x){
   if(m.serving==="TPU"){
     return `<div class="det"><div class="det-in">
       <div>
-        ${estHTML(x)}
+        ${estHTML(x,m)}
         <p class="dh">CLEER TPU calibration</p>
         ${TPU_EXPL}
         ${eq}
@@ -1328,7 +1340,7 @@ function detail(m,x){
   
   return `<div class="det"><div class="det-in">
     <div>
-      ${estHTML(x)}
+      ${estHTML(x,m)}
       <p class="dnote" style="margin:0 0 16px">
         Estimated from the 5 nearest measured open models, weighted by similarity.
       </p>
@@ -1349,7 +1361,7 @@ function detail(m,x){
   
         <div>
           <div class="cv" style="color:${cb.c}">${m.conf.toFixed(2)}</div>
-          <div class="clab">${cb.t}</div>
+          <div class="clab">${isLow(m)?MARK.low:""}${cb.t}</div>
           <div class="cnote">${cb.d}</div>
         </div>
       </div>
@@ -1470,57 +1482,22 @@ function batchChart(m,x){
   return s;
 }
 /* ---------- chart view ---------- */
-const XT={price:"Output price (USD per 1M tokens)",intel:"Artificial Analysis Intelligence Index",release:"Release date"};
-const XN={price:"Price",intel:"Performance",release:"Release Date"};
+const XT={price:"Output price (USD per 1M tokens)",release:"Release date"};
+const XN={price:"Price",release:"Release Date"};
 function chartPts(){
   const k=wkey();
   return filtered().map(m=>{
     const r=scaled(m.results[k],m); if(!r) return null;
     const y=r[M().key];
-    let x = state.chX==="price"?m.price : state.chX==="intel"?m.intel : relNum(m.rel);
+    const x = state.chX==="price"?m.price:relNum(m.rel);
     return (x==null||y==null)?null:{m,x,y,rel:m.rel};
   }).filter(Boolean);
 }
+/* Price chart: the models that no cheaper model beats on the metric shown. */
 function frontier(pts){
-  // Higher x is "better" only for performance; lower x is "better" for price and release.
-  const xAscendingIsBetter = state.chX !== "intel";
-  const s=[...pts].sort((a,b)=> xAscendingIsBetter ? a.x-b.x : b.x-a.x);
   const out=[]; let best=Infinity;
-  s.forEach(p=>{ if(p.y<best-1e-12){ best=p.y; out.push(p); } });
-  // Keep frontier points in ascending-x order for drawing/labeling regardless of scan direction.
-  return out.sort((a,b)=>a.x-b.x);
-}
-/* Release axis: "most efficient to date" staircase per capability band */
-const BANDS=[
-  {lo:-Infinity,hi:20,label:"Performance < 20",  col:"#8FBFC3"},
-  {lo:20,       hi:35,label:"Performance 20-35", col:"#4B9DA3"},
-  {lo:35,       hi:Infinity,label:"Performance 35+",col:"#033845"}
-];  
-function bandRecords(pts,px,Y,b){
-  let s="", records=[];
-  const xEnd=b.pL+b.pw;
-  BANDS.forEach(band=>{
-    const inBand=pts.filter(p=>p.m.intel!=null&&p.m.intel>=band.lo&&p.m.intel<band.hi)
-                    .sort((a,c)=>a.x-c.x);
-    const rec=[]; let best=Infinity;
-    inBand.forEach(p=>{ if(p.y<best-1e-12){ best=p.y; rec.push(p); } });
-    if(!rec.length) return;
-    records=records.concat(rec);
-    const path=[];
-    rec.forEach((p,i)=>{
-      const y=Y(p.y);
-      path.push(`${px(p).toFixed(1)},${y.toFixed(1)}`);
-      const nx=rec[i+1];
-      if(nx) path.push(`${px(nx).toFixed(1)},${y.toFixed(1)}`);   // step across, then down
-    });
-    const ly=Y(rec[rec.length-1].y);
-    path.push(`${xEnd.toFixed(1)},${ly.toFixed(1)}`);             // extend current record to today
-    s+=`<polyline class="band" style="stroke:${band.col}" points="${path.join(" ")}"/>`;
-    const fx=px(rec[0]), fy=Y(rec[0].y), flip=fx>b.pL+b.pw-130;
-    s+=`<text class="bandlab" x="${(fx+(flip?-8:0)).toFixed(1)}" y="${(fy-12).toFixed(1)}" text-anchor="${flip?'end':'start'}" style="fill:${band.col}">${band.label}</text>`;
-  });
-  s+=`<text class="guidelab" x="${(b.pL+8).toFixed(1)}" y="${(b.pT+b.ph-8).toFixed(1)}">most efficient model to date, within each performance tier</text>`;
-  return {svg:s,records};
+  [...pts].sort((a,b)=>a.x-b.x).forEach(p=>{ if(p.y<best-1e-12){ best=p.y; out.push(p); } });
+  return out;
 }
 function logTicks(lo,hi){const t=[];const a=Math.floor(Math.log10(lo)),b=Math.ceil(Math.log10(hi));
   for(let e=a;e<=b;e++)for(const m of[1,2,5]){const v=m*Math.pow(10,e); if(v>=lo*0.95&&v<=hi*1.05)t.push(v);}
@@ -1538,7 +1515,7 @@ function renderChart(){
       <svg class="chart" id="chSvg" viewBox="0 0 840 500" role="img" aria-label="Model comparison chart"></svg>
       <div class="ch-legend" id="chLegend"></div>
       <div class="ch-foot">${LOGO_HTML}
-        <div class="meta">Version: CLEER-Text-0926<br>
+        <div class="meta">Version: ${(DB&&DB.methodology&&DB.methodology.engine)||"CLEER-Text-1226"}<br>
         <b>sustainableaigroup.com</b></div></div>
     </div>
     <div class="ch-panel">
@@ -1551,10 +1528,7 @@ function renderChart(){
         <button class="chip" data-c="kind" aria-pressed="${state.chColour==='kind'}">Open / closed</button>
       </div></div>
       <div class="pgrp"><span class="plab">Display</span>
-        <label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> ${
-          {intel:"Efficiency frontier",
-           price:"Lowest at each price",
-           release:"Release by performance"}[state.chX]}</label>
+        ${state.chX==="price"?`<label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> Lowest at each price</label>`:""}
         <label class="sw"><input type="checkbox" id="swLog" ${state.chLog?"checked":""}> Log scale</label>
       </div>
       <button class="dl" id="dl">⤓ Download image</button>
@@ -1564,7 +1538,7 @@ function renderChart(){
     state.chX=b.dataset.x;render();});
   $("#cSeg").addEventListener("click",e=>{const b=e.target.closest("button[data-c]");if(!b)return;
     state.chColour=b.dataset.c;render();});
-  $("#swFront").addEventListener("change",e=>{state.chFront=e.target.checked;drawChart();});
+  const sf=$("#swFront"); if(sf) sf.addEventListener("change",e=>{state.chFront=e.target.checked;drawChart();});
   $("#swLog").addEventListener("change",e=>{state.chLog=e.target.checked;drawChart();});
   $("#dl").addEventListener("click",()=>shareImg("chart-card","cleer-chart.png"));
 }
@@ -1605,28 +1579,24 @@ function drawChart(){
   if(state.chX==="release") pts.forEach(p=>{(jit[p.rel]=jit[p.rel]||[]).push(p);});
   const px=p=>{if(state.chX!=="release")return X(p.x);
     const g=jit[p.rel],i=g.indexOf(p),n=g.length; return X(p.x)+(n>1?(i-(n-1)/2)*5.2:0);};
-  const overlay=state.chFront;
+  const overlay=state.chFront, fronted=state.chX==="price";
   let fr=[];
-  const fronted=state.chX==="intel"||state.chX==="price";
   if(overlay&&fronted){
     fr=frontier(pts);
     if(fr.length>1){
       s+=`<polyline class="front" points="${fr.map(p=>`${px(p).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}"/>`;
-      s+=`<text class="frontlab" x="${pL+10}" y="${pT+ph-12}">${state.chX==="price"?"lowest "+M().word+" at each price":"efficiency frontier"}</text>`;
+      s+=`<text class="frontlab" x="${pL+10}" y="${pT+ph-12}">lowest ${M().word} at each price</text>`;
     }
   }
   if(state.chX==="price")
-    s+=`<text class="guidelab" x="${(pL+pw-8).toFixed(1)}" y="${(pT+ph-8).toFixed(1)}" text-anchor="end">List price per 1M output tokens, Artificial Analysis. Prices include margin, not only compute.</text>`;
-  if(overlay&&state.chX==="release"){
-    const r=bandRecords(pts,px,Y,{pL,pT,pw,ph});
-    s+=r.svg; fr=r.records;                                        // enlarges record-setting dots
-  }
+    s+=`<text class="guidelab" x="${(pL+pw-8).toFixed(1)}" y="${(pT+ph-8).toFixed(1)}" text-anchor="end">List price per 1M output tokens${DB.pricesChecked?`, checked ${formatShortDate(DB.pricesChecked)}`:""}. Prices include margin, not only compute.</text>`;
   pts.forEach((p,idx)=>{
     const on=fr.includes(p), col=state.chColour==="provider"?(PROVC[p.m.provider]||"#888"):KINDC[p.m.kind];
     const isOpen=p.m.kind==="Open", x=px(p), y=Y(p.y);
     s+= isOpen
       ? `<circle data-i="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?6:4.8}" fill="#fff" stroke="${col}" stroke-width="2.1"/>`
-      : `<circle data-i="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?5.8:4.4}" fill="${col}" stroke="#fff" stroke-width="1.3"/>`;
+      : `<circle data-i="${idx}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on?5.8:4.4}" ${isLow(p.m)
+          ?`fill="${col}" fill-opacity="0.3" stroke="${col}" stroke-width="1.2" stroke-dasharray="2 1.6"`:`fill="${col}" stroke="#fff" stroke-width="1.3"`}/>`;
   });
   if(overlay&&fronted){
     const placed=[];
@@ -1668,13 +1638,14 @@ function drawChart(){
   svg.querySelectorAll("circle[data-i]").forEach(c=>{
     const p=pts[+c.dataset.i];
     c.addEventListener("mouseenter",e=>{tip.style.display="block";
-      tip.textContent=`${p.m.name}: ${fmt(p.y)} ${U}${state.chX==="price"?` · ${price(p.x)} / 1M output tokens`:""}`;});
+      tip.textContent=`${p.m.name}: ${fmt(p.y)} ${U}${state.chX==="price"?` · ${price(p.x)} / 1M output tokens`:""}${isLow(p.m)?" · low confidence":""}`;});
     c.addEventListener("mousemove",e=>{tip.style.left=(e.clientX+13)+"px";tip.style.top=(e.clientY-30)+"px";});
     c.addEventListener("mouseleave",()=>{tip.style.display="none";});
   });
   const keys=state.chColour==="provider"?[...new Set(pts.map(p=>p.m.provider))].sort():["Closed","Open"];
   $("#chLegend").innerHTML=keys.map(k=>`<span class="lg"><span class="lg-d" style="background:${
-    state.chColour==="provider"?(PROVC[k]||"#888"):KINDC[k]}"></span>${k}</span>`).join("");
+    state.chColour==="provider"?(PROVC[k]||"#888"):KINDC[k]}"></span>${k}</span>`).join("")
+    +(pts.some(p=>isLow(p.m))?`<span class="lg"><span class="lg-d lg-low"></span>Low confidence</span>`:"");
 }
 /* ---------- compare ---------- */
 function pickerHTML(id,label,valName){
@@ -1691,9 +1662,9 @@ function renderCompare(){
     const A=byName(state.cmpA)||MODELS[0], B=byName(state.cmpB)||MODELS[1];
     pickers=`<div class="cmp-pickers">${pickerHTML("pkA","Model A",A.name)}
       <button class="cmp-swap" id="cmpSwap" title="Swap">⇄</button>${pickerHTML("pkB","Model B",B.name)}</div>`;
-    const tag=m=>m.kind==="Open"?"open":(m.conf==null?"TPU calibration":"conf "+m.conf.toFixed(2));
-    card=cmpCard({label:A.name,sub:`${A.provider}, ${tag(A)}`,x:val(A)},
-                 {label:B.name,sub:`${B.provider}, ${tag(B)}`,x:val(B)},
+    const tag=m=>m.kind==="Open"?"open, measured":(m.conf==null?"TPU calibration":(isLow(m)?"low confidence ":"confidence ")+m.conf.toFixed(2));
+    card=cmpCard({label:A.name,mark:markOf(A),sub:`${A.provider}, ${tag(A)}`,x:val(A)},
+                 {label:B.name,mark:markOf(B),sub:`${B.provider}, ${tag(B)}`,x:val(B)},
                  `${WL[wkey()].use_case}, ${state.tier} session${state.verb?", verbosity-adjusted":""}${state.dev?", incl. model development":""}`);
   }else{
     const A=byName(state.cmpA)||MODELS[0];
@@ -1747,7 +1718,7 @@ function cmpCard(a,b,ctx){
     sub=`<b>${b.label}</b> uses ${up?'more':'less'} ${state.metric} than <b>${a.label}</b>`;}
   const row=(o,hi)=>{const [lo,h]=ends(o);
     const l=sq(lo,ceil)*100,r=sq(h,ceil)*100,ww=Math.max(2,r-l),mk=sq(o.x.v,ceil)*100;
-    return `<div class="cmp-m${hi?' hi':''}"><div class="cmp-mname">${o.label}<span class="p">${o.sub}</span></div>
+    return `<div class="cmp-m${hi?' hi':''}"><div class="cmp-mname">${o.label}<span class="p">${o.mark?MARK[o.mark]:""}${o.sub}</span></div>
       <div class="cmp-mval">${fmt(o.x.v)}<span class="u">${U}</span>${o.x.lo!=null?`<span class="cmp-rng">range ${fmt(lo)}–${fmt(h)}</span>`:""}</div>
       <div class="cmp-mbar"><div class="cmp-mband grow-x" style="left:${l.toFixed(1)}%;width:${ww.toFixed(1)}%"></div><div class="cmp-mmean" style="left:${mk.toFixed(1)}%"></div></div></div>`;};
   return `<div class="cmp-card" id="cmp-card">
@@ -1808,7 +1779,19 @@ async function shareImg(id, name) {
     alert("The image could not be generated. Please refresh and try again.");
   }
 }
+/* Long provider names shrink to fit their pill. */
+function fitProv(){
+  document.querySelectorAll(".row-head .prov").forEach(el=>{
+    el.style.fontSize=el.style.letterSpacing="";
+    if(!el.clientWidth||el.scrollWidth<=el.clientWidth) return;
+    el.style.letterSpacing="0";
+    for(let s=10;s>=7&&el.scrollWidth>el.clientWidth;s-=0.25) el.style.fontSize=s+"px";
+  });
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitProv);
+window.addEventListener("resize",fitProv);
 function wireList() {
+  fitProv();
   view.querySelectorAll(".row-head").forEach(button => {
     button.addEventListener("click", () => {
       const name = button.closest(".row").dataset.m;
@@ -1857,7 +1840,7 @@ function applyVerb(){
   initProviders();
   const n=$("#vnote"), hidden=ALL.length-VMODELS.length;
   n.hidden=!state.verb;
-  if(state.verb) n.textContent=`${VMODELS.length} models with verbosity data shown, ${hidden} hidden`;
+  if(state.verb) n.textContent=`Each model at its highest reasoning setting. ${VMODELS.length} closed models shown, ${hidden} models hidden`;
   $("#dnote").hidden=!state.dev;
 }
 $("#verbToggle").addEventListener("change",e=>{state.verb=e.target.checked; applyVerb(); render();});
@@ -2057,7 +2040,8 @@ function renderGuide(){
     $("#gdRel").textContent=new Intl.DateTimeFormat("en-US",{month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(Date.UTC(y,mo-1,1)));
     $("#gdRelWrap").hidden=false;
   }
-  $("#rangeNote").textContent=RANGE_NOTE||`The tick is the estimate and the shaded band its range (${RANGE_LABEL}). Open a model to see the range's ends.`;
+  $("#gdMkM").innerHTML=MARK.measured; $("#gdMkL").innerHTML=MARK.low;
+  $("#rangeNote").textContent=RANGE_NOTE||`The tick is the estimate and the shaded band its range (${RANGE_LABEL}). Open a model to see the range's ends. Open models are measured directly, so they show a single tick and no range.`;
   const uc=state.uc==="chat"?"chat":"agentic";
   const ratio=(document.querySelector(".dratio")||{}).textContent||"1.6";
   let cmp=`Every model runs the same ${uc} session, so the differences come from the models themselves.`;

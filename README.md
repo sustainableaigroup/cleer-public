@@ -8,6 +8,25 @@ AI inference for closed and open models. Methodology: [CLEER Technical Report](h
 Data releases follow the CLEER version (e.g. CLEER-Text-0926) with quarterly updates; dashboard
 features may be updated between data releases.
 
+### 2026-12-22 · Release 1226 (CLEER-Text-1226, CAIEC-1226, CAIWC-1226)
+- **99 models** (72 closed, 27 open), up from 51, with energy, carbon and water from the
+  [CLEER Technical Report](https://reports.sustainableaigroup.com/CLEER-Tech-Report/) 1226.
+- **Performance is removed** from the model cards, sorting and charts. The score came from the Artificial
+  Analysis Intelligence Index, which has changed version several times since August (4.1, 4.3, 5.0 and 5.1).
+  Scores from different versions can't be compared, and older models are not rescored, so no single
+  score covers every model on the dashboard.
+- **Icons for measured and low-confidence models.** A ruler marks open models measured directly. A chart
+  line that turns to dashes marks closed-model estimates with a confidence score below 0.30 (CLEER
+  Technical Report §5.2).
+- **The model list opens newest first.**
+- **Verbosity** now covers 41 closed models, at each model's highest reasoning setting. Token counts are
+  from Intelligence Index version 5.0, or from 4.3 scaled to match it. Models with only older counts
+  (GPT-5.1, GPT-5.4 and Claude Opus 4.7) are no longer included.
+- **Output prices** now come from [`data/prices.csv`](data/prices.csv), which lists the date each price
+  was checked and can be updated between releases.
+- Data schema 1.5.0: `intelligence_index` and the `capability_and_cost` fields are removed;
+  `pricesChecked` is added.
+
 ### 2026-12-17 · Output price in place of cost per session
 - The chart's price axis and the model cards now show each model's **output price per 1M
   tokens** (Artificial Analysis), the same for every session type. Cost per session is no

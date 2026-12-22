@@ -1,4 +1,4 @@
-# CLEER Dashboard Data — Schema v1.4.0
+# CLEER Dashboard Data — Schema v1.5.0
 
 Frozen contract for `/data/v1/models.json`. The dashboard and any external
 consumer bind to this shape. Breaking changes require `/v2/`; additive fields
@@ -11,6 +11,7 @@ may be introduced within v1.
 | `models.json` | Full payload. What the dashboard fetches. |
 | `meta.json` | Version, counts, checksum, licences. Cheap to poll. |
 | `cleer-dashboard-data.csv` | Same figures as a flat table, one row per model × workload. |
+| `../prices.csv` | Output price per 1M tokens for each model, the date it was checked and its source. Edited by hand; `build_data.py` reads it. |
 | `release.json` | Release name and version strings, written by CLEER Manager and read by `build_data.py`. `meta.json` repeats the release name as `release`. |
 
 Frozen release snapshots live at `/data/v1/releases/{release}/`, where the
@@ -32,14 +33,13 @@ cost or per-dollar field.
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| `schemaVersion` | string | Semver. `1.4.0`. |
+| `schemaVersion` | string | Semver. `1.5.0`. |
 | `generatedAt` | string | `YYYY-MM-DD`. Date the payload was built (shown as "Dashboard updated"). |
 | `dataUpdated` | string | `YYYY-MM-DD`. Date of the current data release (shown as "Data updated"). Set in CLEER Manager each quarter. |
 | `methodology.engine` | string | Energy estimation version, e.g. `CLEER-Text-1226`. |
 | `methodology.accounting` | string | Emissions methodology version, e.g. `CAIEC-1226`. |
 | `methodology.water` | string | Water methodology version, e.g. `CAIWC-1226`. Present only once water is published. |
-| `methodology.capability_and_cost_source` | string | `Artificial Analysis`. |
-| `methodology.capability_and_cost_snapshot` | string | `YYYY-MM`. Date of the Artificial Analysis prices and scores. Moves faster than the energy factors; keep visible wherever price is shown. |
+| `pricesChecked` | string | `YYYY-MM-DD`. Latest date in `data/prices.csv`. Added in 1.5.0. |
 | `uncertainty.range_label` | string | Short name for the range in `lo`/`hi`, e.g. `1 SD`. Added in 1.3.0. |
 | `uncertainty.description` | string | One or two sentences explaining the range, for display. Added in 1.3.0. |
 | `scenario` | object | The single documented energy and carbon scenario. |
@@ -70,13 +70,12 @@ Token counts behind each workload are **not** published.
 | `estimation_basis` | string | `CLEER proxy estimation`, `CLEER TPU calibration`, or `Directly measured`. |
 | `confidence` | number \| null | 0–1. Null for TPU and open models. |
 | `hardware` | string | |
-| `intelligence_index` | number \| null | Artificial Analysis Intelligence Index. |
 | `release_month` | string \| null | `YYYY-MM`. |
-| `output_price_usd_per_mtok` | number \| null | Artificial Analysis list price per 1M output tokens, in USD. The same for every workload. Added in 1.4.0. |
+| `output_price_usd_per_mtok` | number \| null | List price per 1M output tokens, in USD, from `data/prices.csv`. The same for every workload. Added in 1.4.0. |
 | `selected_batch_size` | number \| null | Open models only. A point in `batch_sizes`. |
 | `batch_sizes` | number[] \| null | Open models only. The batch sizes measured for this model, increasing; they can differ between models. Added in 1.2.0. |
 | `proxies` | array | `{name, weight}`. Five entries for proxy-estimated models, empty otherwise. |
-| `verbosity_factor` | number \| null | Model's output tokens per task on the Artificial Analysis Intelligence Index, divided by the median across models with data. Null when no verbosity data exists (all open models, older closed models). |
+| `verbosity_factor` | number \| null | Closed model's output tokens per task on the Artificial Analysis Intelligence Index at its highest reasoning setting, divided by the median across closed models with data. Token counts are from index version 5.0, or 4.3 scaled to match it. Null when no comparable data exists (all open models, older closed models). |
 | `development` | object \| null | `ratio`: development accelerator energy per unit of serving accelerator energy (CAIEC §9.3); `idle_uplift`: idle uplift on development energy (1.0: none). The dashboard adds development when its toggle is on (CAIEC §9.5). Open models carry the sector ratio, for comparison. Null in older data. Added in 1.2.0. |
 | `results` | object | Keyed by workload. Same token workload for every model. |
 | `results_verbosity_adjusted` | object \| null | Same shape as `results`, with each model's output tokens scaled by `verbosity_factor`. Input tokens unchanged. Null when `verbosity_factor` is null. Added in 1.1.0. |
@@ -100,7 +99,7 @@ Token counts behind each workload are **not** published.
 
 - **Nulls are meaningful.** A null SD or range means the quantity does not apply, not zero. Render nothing rather than a zero band.
 - **Components sum to totals** within floating-point tolerance (~1e-9 relative). Do not re-derive totals by summing.
-- **Confidence bands**: >0.85 strong, 0.55–0.85 good, 0.30–0.55 weaker, <0.30 extrapolated.
+- **Confidence bands**: >0.85 strong, 0.55–0.85 good, 0.30–0.55 weaker, <0.30 low. The dashboard labels estimates below 0.30 "Low confidence".
 - **One workload for every model by default.** In `results`, differences reflect the model, not usage, and verbosity is held constant. `results_verbosity_adjusted` relaxes that for output tokens only.
 - **Figures are estimates** under one documented scenario, each with a range (`lo`–`hi`).
 - **Water** is freshwater consumed per session, in mL: accelerator energy × chip-making water, IT energy × WUE, and facility energy × water per kWh of electricity (all in Wh × L/kWh = mL). Its range keeps the energy range's size relative to the estimate.

@@ -14,17 +14,17 @@ a frozen copy of the three files is also written to data/v1/releases/<release>/.
 """
 import sys, csv, json, math, hashlib, datetime, os, re
 
-SCHEMA = "1.4.0"
+SCHEMA = "1.5.0"
 # How the dashboard labels and explains each range. The 0926 ranges are the arithmetic mean ± 1 SD.
 UNCERTAINTY = {
     "range_label": "1 SD",
     "description": ("Each figure is an estimate with a range of one standard deviation, shown as the "
                     "shaded band; open the model to see the range's ends. Open models are measured "
-                    "directly, so they have a single tick marked \"measured\" and no range."),
+                    "directly, so they show a single tick and no range."),
 }
 ENGINE = "CLEER-Text-0926"
 ACCOUNTING = "CAIEC-0926"
-AA_SNAPSHOT = "2026-09"
+PRICES = os.path.join("data", "prices.csv")   # output prices, kept by hand and updated between releases
 DATA_UPDATED = "2026-09-29"   # date of the current data release
 RELEASE = None                # e.g. "1226"; set from release.json
 WATER = None                  # CAIWC version once water is published
@@ -89,7 +89,7 @@ def read_curve(r, nm, key):
 
 def load_release():
     """Read data/v1/release.json (written by CLEER Manager) if it exists."""
-    global ENGINE, ACCOUNTING, AA_SNAPSHOT, DATA_UPDATED, RELEASE, WATER, WATER_FACTORS
+    global ENGINE, ACCOUNTING, DATA_UPDATED, RELEASE, WATER, WATER_FACTORS
     p = os.path.join(OUT_DIR, "release.json")
     if not os.path.exists(p):
         return
@@ -97,7 +97,6 @@ def load_release():
         rel = json.load(f)
     ENGINE = rel.get("engine", ENGINE)
     ACCOUNTING = rel.get("accounting", ACCOUNTING)
-    AA_SNAPSHOT = rel.get("aa_snapshot", AA_SNAPSHOT)
     DATA_UPDATED = rel.get("data_updated", DATA_UPDATED)
     RELEASE = rel.get("release") or None
     WATER = rel.get("water") or None
@@ -139,6 +138,21 @@ def check_water_factors(w):
         err(f"release.json: release '{RELEASE}' should look like 1226 (month and year)")
 
 
+def load_prices():
+    """Output price per 1M tokens for each model, from data/prices.csv, and the latest date checked."""
+    out, checked = {}, []
+    if not os.path.exists(PRICES):
+        err(f"{PRICES} is missing"); return out, None
+    with open(PRICES, newline="", encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            nm, p, d = r["model_name"].strip(), num(r["output_price_usd_per_mtok"]), r["checked"].strip()
+            if nm in out: err(f"{PRICES}: {nm} is listed twice")
+            if p is None or not 0 < p < 1000: err(f"{PRICES}: {nm} price {r['output_price_usd_per_mtok']!r} is not a plausible price")
+            if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d): err(f"{PRICES}: {nm} checked date {d!r} is not YYYY-MM-DD")
+            out[nm] = p; checked.append(d)
+    return out, max(checked, default=None)
+
+
 def main():
     load_release()
     path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OUT_DIR, "cleer-dashboard-data.csv")
@@ -157,6 +171,7 @@ def main():
         if COST.search(col or ""):
             err(f"IP GUARD: column '{col}' is a cost per session or per dollar and must not be published")
 
+    prices, prices_checked = load_prices()
     models, workloads = {}, {}
     for r in rows:
         nm = (r.get("model_name") or "").strip()
@@ -170,9 +185,8 @@ def main():
             "name": nm, "kind": r.get("kind"), "provider": r.get("provider"),
             "serving": r.get("serving"), "estimation_basis": r.get("estimation_basis"),
             "confidence": num(r.get("confidence")), "hardware": r.get("hardware"),
-            "intelligence_index": num(r.get("aa_intelligence_index")),
             "release_month": (r.get("release_month") or None),
-            "output_price_usd_per_mtok": num(r.get("output_price_usd_per_mtok")),
+            "output_price_usd_per_mtok": prices.get(nm),
             "selected_batch_size": num(r.get("selected_batch_size")),
             "batch_sizes": None,
             "proxies": [{"name": r.get(f"proxy_{i}"), "weight": num(r.get(f"proxy_{i}_w"))}
@@ -183,12 +197,6 @@ def main():
             "results_verbosity_adjusted": {}})
 
         is_open = m["kind"] == "Open"
-
-        price = num(r.get("output_price_usd_per_mtok"))
-        if price is not None and not 0 < price < 1000:
-            err(f"{nm} [{key}]: output_price_usd_per_mtok {price} outside plausible range")
-        if m["output_price_usd_per_mtok"] != price:
-            err(f"{nm}: output price differs between workloads")
 
         # --- model development (CAIEC §9.5); the dashboard toggle adds it in the browser ---
         dr, du = num(r.get("dev_ratio")), num(r.get("dev_idle_uplift"))
@@ -227,7 +235,7 @@ def main():
 
         res, ec, cc = result_block("")
 
-        # --- verbosity adjustment (optional; blank for models without AA verbosity data) ---
+        # --- verbosity adjustment (optional; blank for models without verbosity data) ---
         vf = num(r.get("verbosity_factor"))
         if vf is not None:
             if is_open: err(f"{nm} [{key}]: open model must not carry a verbosity adjustment")
@@ -292,7 +300,7 @@ def main():
                 r["energy_wh"]["sd"] is not None or r["carbon_gco2e"]["sd"] is not None
                 for r in m["results"].values()):
             err(f"{m['name']}: open model must not publish a standard deviation")
-        for f in ("intelligence_index", "release_month", "output_price_usd_per_mtok"):
+        for f in ("release_month", "output_price_usd_per_mtok"):
             if m[f] in (None, ""): warn(f"{m['name']}: missing {f}")
         if m["verbosity_factor"] is None:
             if m["results_verbosity_adjusted"]: err(f"{m['name']}: adjusted results without a verbosity_factor")
@@ -324,12 +332,11 @@ def main():
         "generatedAt": datetime.date.today().isoformat(),
         "dataUpdated": DATA_UPDATED,
         "methodology": {"engine": ENGINE, "accounting": ACCOUNTING,
-                        **({"water": WATER} if WATER else {}),
-                        "capability_and_cost_source": "Artificial Analysis",
-                        "capability_and_cost_snapshot": AA_SNAPSHOT},
+                        **({"water": WATER} if WATER else {})},
+        **({"pricesChecked": prices_checked} if prices_checked else {}),
         "uncertainty": UNCERTAINTY,
         **({"water": WATER_FACTORS} if WATER_FACTORS else {}),
-        "scenario": {"grid": "behind-the-meter gas", "grid_gco2e_per_kwh": 640,
+        "scenario": {"grid": "behind-the-meter gas", "grid_gco2e_per_kwh": round(1000 * num(rows[0]["c_operational_gco2e"]) / num(rows[0]["energy_wh_mean"])),
                      "facility": "US-average data center",
                      "note": "One documented scenario. The methodology supports alternatives."},
         "batchSizes": BATCHES,
