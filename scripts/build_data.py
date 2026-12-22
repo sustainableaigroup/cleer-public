@@ -329,7 +329,7 @@ def main():
                         "capability_and_cost_snapshot": AA_SNAPSHOT},
         "uncertainty": UNCERTAINTY,
         **({"water": WATER_FACTORS} if WATER_FACTORS else {}),
-        "scenario": {"grid": "behind-the-meter gas", "grid_gco2e_per_kwh": 640,
+        "scenario": {"grid": "behind-the-meter gas", "grid_gco2e_per_kwh": round(1000 * num(rows[0]["c_operational_gco2e"]) / num(rows[0]["energy_wh_mean"])),
                      "facility": "US-average data center",
                      "note": "One documented scenario. The methodology supports alternatives."},
         "batchSizes": BATCHES,

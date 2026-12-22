@@ -1167,10 +1167,10 @@ const meta = state.sortKey==="price"?(m.price==null?"":price(m.price)+" / 1M out
       <span class="rchev">${open?'▴':'▾'}</span>
     </button>${open?detail(m,x):""}</div>`;
 }
-const METHLINK_C=`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-0926 ↗</a></div>`;
+const METHLINK_C=()=>`<div class="mlink">Factors and sources: <a href="https://reports.sustainableaigroup.com/ai-emissions" target="_blank" rel="noopener noreferrer">Closed AI Emissions Calculation-${String((DB&&DB.methodology&&DB.methodology.accounting)||"CAIEC-1226").split("-").pop()} ↗</a></div>`;
 const methLink=()=>state.metric==="water"
   ?`<div class="mlink">Factors and sources: <a href="${WATER.report}" target="_blank" rel="noopener noreferrer">Closed AI Water Calculation-1226 ↗</a></div>`
-  :METHLINK_C;
+  :METHLINK_C();
 const FACTORS=`<div class="gated"><b>CLEER Factors</b>Per-token intensity factors for carbon accounting and engineering telemetry integration. <a href="/factors-sample/" target="_blank" rel="noopener">See a sample →</a> <a href="https://sustainableaigroup.com/#contact" target="_blank" rel="noopener noreferrer">Reach out →</a></div>`;
 const SCEN={
   energy:`<div class="scen"><b>CLEER estimates accelerator energy</b> for each model. The remaining components are added using defensible assumptions drawn from the latest research, standards, and established methodologies. PUE can be modified in the top right of the dashboard.</div>`,
@@ -1538,7 +1538,7 @@ function renderChart(){
       <svg class="chart" id="chSvg" viewBox="0 0 840 500" role="img" aria-label="Model comparison chart"></svg>
       <div class="ch-legend" id="chLegend"></div>
       <div class="ch-foot">${LOGO_HTML}
-        <div class="meta">Version: CLEER-Text-0926<br>
+        <div class="meta">Version: ${(DB&&DB.methodology&&DB.methodology.engine)||"CLEER-Text-1226"}<br>
         <b>sustainableaigroup.com</b></div></div>
     </div>
     <div class="ch-panel">
