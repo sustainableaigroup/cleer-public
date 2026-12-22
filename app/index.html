@@ -238,9 +238,10 @@
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .rname small{font-family:var(--mono); font-weight:400; font-size:10.5px; color:var(--faint); margin-left:8px;}
   .mk{width:17px; height:17px; display:block; flex:none; color:var(--accent); transition:color .5s;}
+  .rname .nb{white-space:nowrap;}
   .rmkc{display:flex; justify-content:center;}
   .rname .rmk{display:none; vertical-align:-3px; margin-left:7px;}
-  @media (max-width:820px){ .rname .rmk{display:inline-block;} .row-head .rmkc{display:none;} .rname small{display:block; margin:2px 0 0;} }
+  @media (max-width:820px){ .rname .rmk{display:inline-block;} .row-head .rmkc{display:none;} .rname small{display:block; margin:2px 0 0;} .rname{white-space:normal; overflow:visible; overflow-wrap:anywhere;} }
   .lt-key{display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px 14px; font-family:var(--mono); font-size:11px; color:var(--muted);}
   .lt-key span{display:inline-flex; align-items:center; gap:6px; white-space:nowrap;}
   .lt-key .mk{width:15px; height:15px;}
@@ -257,7 +258,7 @@
   .row.open .rchev{color:var(--accent);}
 
   .det{max-height:0; overflow:hidden; opacity:0; transition:max-height .3s ease, opacity .22s ease, padding .3s ease; padding:0 20px;}
-  .row.open .det{max-height:1400px; opacity:1; padding:4px 20px 22px;}
+  .row.open .det{max-height:none; opacity:1; padding:4px 20px 22px;}
   .det-in{border-top:1px solid var(--line); padding-top:18px; display:grid;
     grid-template-columns:minmax(300px,380px) 1fr; gap:32px; align-items:start;}
   .det-in.simple{grid-template-columns:1fr;}
@@ -388,11 +389,6 @@
   .ch-sub{font-family:var(--mono); font-size:10.5px; color:var(--faint); margin-top:4px;}
   .ch-count{font-family:var(--mono); font-size:10.5px; color:var(--faint); white-space:nowrap;}
   svg.chart{width:100%; height:auto; display:block;}
-  svg.chart .guidelab{font-family:var(--mono); font-size:9.5px; fill:var(--muted);
-    paint-order:stroke fill; stroke:#fff; stroke-width:3px; stroke-linejoin:round;}
-  svg.chart .band{fill:none; stroke-width:1.6; stroke-dasharray:5 4;}
-  svg.chart .bandlab{font-family:var(--mono); font-size:10px;
-    paint-order:stroke fill; stroke:#fff; stroke-width:3px; stroke-linejoin:round;}
   svg.chart .grid{stroke:#eef0e6;}
   svg.chart .axline{stroke:#dcdfd2;}
   svg.chart .tick{font-family:var(--mono); font-size:10px; fill:var(--faint);}
@@ -400,10 +396,11 @@
   svg.chart .lab{font-family:var(--inter); font-size:10.5px; font-weight:600; fill:var(--ocean);
     paint-order:stroke fill; stroke:#fff; stroke-width:3.2px; stroke-linejoin:round;}
   svg.chart .front{fill:none; stroke:#033845; stroke-width:1.4; stroke-dasharray:5 4;}
-  svg.chart .frontlab{font-family:var(--mono); font-size:10px; fill:var(--teal);
-    paint-order:stroke fill; stroke:#fff; stroke-width:3px; stroke-linejoin:round;}
   svg.chart .label-leader{stroke:var(--faint); stroke-width:.8; opacity:.75; pointer-events:none;}
   svg.chart circle{cursor:pointer;}
+  .ch-note{font-family:var(--sans); font-size:11.5px; line-height:1.5; color:var(--muted); margin-top:8px;}
+  .ch-note[hidden]{display:none;} .ch-note span{display:block;} .ch-note span+span{margin-top:3px;}
+  .nt-line{display:inline-block; width:22px; border-top:1.5px dashed #033845; vertical-align:4px; margin-right:7px;}
   .ch-legend{display:flex; flex-wrap:wrap; gap:7px 15px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);}
   .lg{font-family:var(--mono); font-size:10.5px; color:var(--muted); display:inline-flex; align-items:center; gap:6px;}
   .lg-d{width:10px; height:10px; border-radius:50%;}
@@ -933,6 +930,13 @@ function fmtEquiv(value) {
   return Math.round(value).toLocaleString("en-US");
 }
 
+/* Seconds up to 2 minutes, minutes up to 2 hours, then hours. */
+function fmtDuration(s) {
+  if (s < 120) return `${fmtEquiv(s)} seconds`;
+  if (s < 7200) return `${Math.round(s / 60)} minutes`;
+  return `${(s / 3600).toFixed(1).replace(/\.0$/, "")} hours`;
+}
+
 function equivalenceHTML(value) {
   if (value == null || !Number.isFinite(value)) return "";
 
@@ -947,7 +951,7 @@ function equivalenceHTML(value) {
     const seconds = value * 3600 / AIR_FRYER_WATTS;
 
     return `<span class="requiv" aria-hidden="true">
-      <span class="requiv-main">≈ ${fmtEquiv(seconds)} seconds of air-fryer use</span>
+      <span class="requiv-main">≈ ${fmtDuration(seconds)} of air-fryer use</span>
       <span class="requiv-note">Estimate for a 1,500 W air fryer</span>
     </span>`;
   }
@@ -955,7 +959,7 @@ function equivalenceHTML(value) {
   const meters = value / CAR_GCO2E_PER_MILE * METERS_PER_MILE;
 
   return `<span class="requiv" aria-hidden="true">
-    <span class="requiv-main">≈ ${fmtEquiv(meters)} meters driven by an average gasoline car</span>
+    <span class="requiv-main">≈ ${meters < 1000 ? `${fmtEquiv(meters)} meters` : `${(meters / METERS_PER_MILE).toFixed(1).replace(/\.0$/, "")} miles`} driven by an average gasoline car</span>
     <span class="requiv-note">Estimate using the EPA factor of 393 gCO₂e per mile</span>
   </span>`;
 } 
@@ -1176,10 +1180,12 @@ function rowHTML(m,rank,c){
   const has=x.lo!=null, lo=has?x.lo:x.v, hi=has?x.hi:x.v;
   const l=sq(lo,c)*100, r=sq(hi,c)*100, w=Math.max(2,r-l), mk=sq(x.v,c)*100;
   const mark=markOf(m), markHTML=mark?`<span class="rmk" title="${mark==="low"?MARK_T.low+": "+LOW_NOTE:MARK_T.measured}">${MARK[mark]}</span>`:"";
+  /* The badge stays on the same line as the end of the name. */
+  const cut=m.name.search(/[^\s-]+$/), nameHTML=mark&&cut>=0?`${m.name.slice(0,cut)}<span class="nb">${m.name.slice(cut)}${markHTML}</span>`:m.name+markHTML;
 const meta = state.sortKey==="price"?(m.price==null?"":price(m.price)+" / 1M out"):(state.sortKey==="release"?formatReleaseMonth(m.rel):"");  return `<div class="row${open?' open':''}${isOpen?' k-open':''}" data-m="${m.name.replace(/"/g,'&quot;')}">
     <button class="row-head" aria-expanded="${open}" aria-label="${m.name}, ${fmt(x.v)} ${U}${has?`, range ${fmt(lo)} to ${fmt(hi)}`:''}${mark==='low'?', low confidence':mark?', measured':''}">
       <span class="rk">${rank}</span><span class="prov">${m.provider}</span>
-      <span class="rname">${m.name}${markHTML}${meta?`<small>${meta}</small>`:''}</span>
+      <span class="rname">${nameHTML}${meta?`<small>${meta}</small>`:''}</span>
       <span class="rval">${fmt(x.v)}<span class="u">${U}</span></span>
       <span class="rmkc">${markHTML}</span>
       <span class="rbar"><span class="rband grow-x${has?'':' solid'}" style="left:${l.toFixed(1)}%;width:${w.toFixed(1)}%"></span>${has?`<span class="rmean" style="left:${mk.toFixed(1)}%"></span>`:''}</span>
@@ -1492,11 +1498,17 @@ function chartPts(){
     return (x==null||y==null)?null:{m,x,y,rel:m.rel};
   }).filter(Boolean);
 }
-/* Price chart: the models that no cheaper model beats on the metric shown. */
-function frontier(pts){
-  const out=[]; let best=Infinity;
-  [...pts].sort((a,b)=>a.x-b.x).forEach(p=>{ if(p.y<best-1e-12){ best=p.y; out.push(p); } });
-  return out;
+/* Price chart: the typical value at each price, a least-squares line on log price and log value.
+   Low-confidence estimates are left out. Returns the line and the models furthest below and above it. */
+function trend(pts){
+  const q=pts.filter(p=>!isLow(p.m)&&p.x>0&&p.y>0);
+  if(q.length<12) return null;
+  const lx=q.map(p=>Math.log10(p.x)), ly=q.map(p=>Math.log10(p.y)), avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const mx=avg(lx), my=avg(ly), sxx=lx.reduce((s,v)=>s+(v-mx)**2,0);
+  if(!sxx) return null;
+  const b=lx.reduce((s,v,k)=>s+(v-mx)*(ly[k]-my),0)/sxx, at=x=>Math.pow(10,my+b*(Math.log10(x)-mx));
+  const far=[...q].sort((a,c)=>a.y/at(a.x)-c.y/at(c.x));
+  return {at, x0:Math.min(...q.map(p=>p.x)), x1:Math.max(...q.map(p=>p.x)), far:[...far.slice(0,3),...far.slice(-3)]};
 }
 function logTicks(lo,hi){const t=[];const a=Math.floor(Math.log10(lo)),b=Math.ceil(Math.log10(hi));
   for(let e=a;e<=b;e++)for(const m of[1,2,5]){const v=m*Math.pow(10,e); if(v>=lo*0.95&&v<=hi*1.05)t.push(v);}
@@ -1512,6 +1524,7 @@ function renderChart(){
         <div class="ch-count" id="chCount"></div>
       </div>
       <svg class="chart" id="chSvg" viewBox="0 0 840 500" role="img" aria-label="Model comparison chart"></svg>
+      <div class="ch-note" id="chNote" hidden></div>
       <div class="ch-legend" id="chLegend"></div>
       <div class="ch-foot">${LOGO_HTML}
         <div class="meta">Version: ${(DB&&DB.methodology&&DB.methodology.engine)||"CLEER-Text-1226"}<br>
@@ -1527,7 +1540,7 @@ function renderChart(){
         <button class="chip" data-c="kind" aria-pressed="${state.chColour==='kind'}">Open / closed</button>
       </div></div>
       <div class="pgrp"><span class="plab">Display</span>
-        ${state.chX==="price"?`<label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> Lowest at each price</label>`:""}
+        ${state.chX==="price"?`<label class="sw"><input type="checkbox" id="swFront" ${state.chFront?"checked":""}> Price trend</label>`:""}
         <label class="sw"><input type="checkbox" id="swLog" ${state.chLog?"checked":""}> Log scale</label>
       </div>
       <button class="dl" id="dl">⤓ Download image</button>
@@ -1581,14 +1594,17 @@ function drawChart(){
   const overlay=state.chFront, fronted=state.chX==="price";
   let fr=[];
   if(overlay&&fronted){
-    fr=frontier(pts);
-    if(fr.length>1){
-      s+=`<polyline class="front" points="${fr.map(p=>`${px(p).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ")}"/>`;
-      s+=`<text class="frontlab" x="${pL+10}" y="${pT+ph-12}">lowest ${M().word} at each price</text>`;
+    const tr=trend(pts);
+    if(tr){
+      fr=tr.far;
+      const line=[];
+      for(let k=0;k<=40;k++){const x=tr.x0*Math.pow(tr.x1/tr.x0,k/40); line.push(`${X(x).toFixed(1)},${Y(tr.at(x)).toFixed(1)}`);}
+      s+=`<polyline class="front" points="${line.join(" ")}"/>`;
     }
   }
-  if(state.chX==="price")
-    s+=`<text class="guidelab" x="${(pL+pw-8).toFixed(1)}" y="${(pT+ph-8).toFixed(1)}" text-anchor="end">List price per 1M output tokens${DB.pricesChecked?`, checked ${formatShortDate(DB.pricesChecked)}`:""}. Prices include margin, not only compute.</text>`;
+  const note=$("#chNote"); note.hidden=state.chX!=="price";
+  note.innerHTML=state.chX!=="price"?"":(fr.length?`<span><i class="nt-line"></i>Typical ${M().word} at each price. The 3 models furthest above and below are named. Low-confidence estimates are left out of the line.</span>`:"")
+    +`<span>List price per 1M output tokens${DB.pricesChecked?`, checked ${formatShortDate(DB.pricesChecked)}`:""}. Prices include margin, not only compute.</span>`;
   pts.forEach((p,idx)=>{
     const on=fr.includes(p), col=state.chColour==="provider"?(PROVC[p.m.provider]||"#888"):KINDC[p.m.kind];
     const isOpen=p.m.kind==="Open", x=px(p), y=Y(p.y);
@@ -1714,7 +1730,7 @@ function cmpCard(a,b,ctx){
     sub=`<b>${b.label}</b> and <b>${a.label}</b> are not distinguishable: their ranges (${RANGE_LABEL}) overlap`;}
   else{cls=up?"up":"down";
     hero=up?("↑ "+(ratio>=10?Math.round(ratio):ratio.toFixed(1))+"×"):("↓ "+Math.round((1-ratio)*100)+"%");
-    sub=`<b>${b.label}</b> uses ${up?'more':'less'} ${state.metric} than <b>${a.label}</b>`;}
+    sub=`<b>${b.label}</b> ${state.metric==="carbon"?"emits":"uses"} ${up?'more':'less'} ${state.metric} than <b>${a.label}</b>`;}
   const row=(o,hi)=>{const [lo,h]=ends(o);
     const l=sq(lo,ceil)*100,r=sq(h,ceil)*100,ww=Math.max(2,r-l),mk=sq(o.x.v,ceil)*100;
     return `<div class="cmp-m${hi?' hi':''}"><div class="cmp-mname">${o.label}<span class="p">${o.mark?MARK[o.mark]:""}${o.sub}</span></div>
