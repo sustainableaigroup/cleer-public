@@ -15,8 +15,13 @@ features may be updated between data releases.
   Analysis Intelligence Index, which has changed version several times since August (4.1, 4.3, 5.0 and 5.1).
   Scores from different versions can't be compared, and older models are not rescored, so no single
   score covers every model on the dashboard.
-- **Low confidence label** on closed-model estimates with a confidence score below 0.30, in the model
-  list, charts and comparisons (CLEER Technical Report §5.2).
+- **Icons for measured and low-confidence models.** A ruler marks open models measured directly. A chart
+  line that turns to dashes marks closed-model estimates with a confidence score below 0.30 (CLEER
+  Technical Report §5.2).
+- **The model list opens newest first.**
+- **Verbosity** now covers 41 closed models, at each model's highest reasoning setting. Token counts are
+  from Intelligence Index version 5.0, or from 4.3 scaled to match it. Models with only older counts
+  (GPT-5.1, GPT-5.4 and Claude Opus 4.7) are no longer included.
 - **Output prices** now come from [`data/prices.csv`](data/prices.csv), which lists the date each price
   was checked and can be updated between releases.
 - Data schema 1.5.0: `intelligence_index` and the `capability_and_cost` fields are removed;

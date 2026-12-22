@@ -75,7 +75,7 @@ Token counts behind each workload are **not** published.
 | `selected_batch_size` | number \| null | Open models only. A point in `batch_sizes`. |
 | `batch_sizes` | number[] \| null | Open models only. The batch sizes measured for this model, increasing; they can differ between models. Added in 1.2.0. |
 | `proxies` | array | `{name, weight}`. Five entries for proxy-estimated models, empty otherwise. |
-| `verbosity_factor` | number \| null | Model's output tokens per task on the Artificial Analysis Intelligence Index, divided by the median across models with data. Null when no verbosity data exists (all open models, older closed models). |
+| `verbosity_factor` | number \| null | Closed model's output tokens per task on the Artificial Analysis Intelligence Index at its highest reasoning setting, divided by the median across closed models with data. Token counts are from index version 5.0, or 4.3 scaled to match it. Null when no comparable data exists (all open models, older closed models). |
 | `development` | object \| null | `ratio`: development accelerator energy per unit of serving accelerator energy (CAIEC §9.3); `idle_uplift`: idle uplift on development energy (1.0: none). The dashboard adds development when its toggle is on (CAIEC §9.5). Open models carry the sector ratio, for comparison. Null in older data. Added in 1.2.0. |
 | `results` | object | Keyed by workload. Same token workload for every model. |
 | `results_verbosity_adjusted` | object \| null | Same shape as `results`, with each model's output tokens scaled by `verbosity_factor`. Input tokens unchanged. Null when `verbosity_factor` is null. Added in 1.1.0. |
